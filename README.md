@@ -61,5 +61,25 @@ export JAVA_HOME=/path/to/jdk-25
 ./gradlew runServer --args="--nogui"
 ```
 
-For full mechanics, exact numbers, recipes, villager trades, commands, configuration, and technical architecture, see **[DOCUMENTATION.md](./DOCUMENTATION.md)**.
+For full mechanics, exact numbers, recipes, villager trades, commands, configuration, and technical architecture, see **[DOCUMENTATION.md](./DOCUMENTATION.md)** and **[CHANGELOG.md](./CHANGELOG.md)**.
+
+---
+
+## Release Cycle & Automated Versioning
+
+Releases follow **Semantic Versioning** (`MAJOR.MINOR.PATCH`) and run automatically on pushes to `main` via [release.yml](.github/workflows/release.yml) (or manually with **Run workflow** → `bump: auto | patch | minor | major`, `dry_run`, `prerelease`):
+
+| Commit / Trigger | Version Bump | Example (`0.1.0` →) |
+|---|---|---|
+| Initial untagged release | `initial` | `0.1.0` (`v0.1.0`) |
+| `fix:`, `perf:`, `docs:`, `chore:`, `refactor:` | **Patch** (`+0.0.1`) | `0.1.1` |
+| `feat:` | **Minor** (`+0.1.0`) | `0.2.0` |
+| `feat!:` / `fix!:` or `BREAKING CHANGE:` in commit body | **Major** (`+1.0.0`) | `1.0.0` |
+
+Each release automatically updates `gradle.properties`, [CHANGELOG.md](./CHANGELOG.md), [README.md](./README.md), and [DOCUMENTATION.md](./DOCUMENTATION.md), verifies assets & builds with JDK 25, creates `chore(release): vX.Y.Z [skip ci]` + annotated tag `vX.Y.Z`, and publishes the GitHub Release with JARs and `SHA256SUMS.txt`.
+
+```bash
+# Preview the next release version & changelog locally without modifying files:
+python3 scripts/release_version.py --bump auto --dry-run
+```
 

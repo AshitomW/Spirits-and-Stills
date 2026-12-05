@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to **Spirits and Stills** are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [v0.1.0] - 2026-12-05
+
+- Initial Minecraft `26.3` Fabric release baseline with 14+ alcoholic drinks, 4-tier aging quality, crops, Crushing Tub, Fermentation Barrel, Copper Still, Cocktail Shaker, Bottle Rack, Brewer's Ledger, Copper Breathalyzer HUD, permanent Liver Strain penalties, heavy escalating intoxication with random drunk actions, dark twilight *The Fermentia* alcohol dimension (zero water, Liquid Alcohol), and the 4-form shapeshifting **Cask Warden** boss.

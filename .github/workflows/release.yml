@@ -2,167 +2,133 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Release tag (leave blank to use v<version> from gradle.properties)"
+      bump:
+        description: "Version bump type (auto uses Conventional Commits)"
+        required: true
+        type: choice
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+      prerelease:
+        description: "Mark GitHub Release as a prerelease"
         required: false
-        default: ""
+        type: boolean
+        default: false
+      dry_run:
+        description: "Preview version bump & build without tagging, committing, or publishing"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-cycle
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  verify:
-    name: Verify & Package Release
+  release:
+    name: Automated Release Cycle
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (!startsWith(github.event.head_commit.message, 'chore(release):') &&
+      github.actor != 'github-actions[bot]')
     runs-on: ubuntu-latest
-    outputs:
-      release_tag: ${{ steps.meta.outputs.release_tag }}
-      mod_version: ${{ steps.meta.outputs.mod_version }}
 
     steps:
-      - name: Checkout repository
+      - name: Checkout full history
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Resolve version & tag metadata
-        id: meta
+      - name: Compute and apply next semantic version
+        id: version
         run: |
-          MOD_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
-          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            TAG_NAME="${{ github.ref_name }}"
-            TAG_VERSION="${TAG_NAME#v}"
-            if [[ "$TAG_VERSION" != "$MOD_VERSION" ]]; then
-              echo "Tag version ($TAG_VERSION) does not match gradle.properties version ($MOD_VERSION)"
-              exit 1
-            fi
-          elif [[ -n "${{ inputs.tag }}" ]]; then
-            TAG_NAME="${{ inputs.tag }}"
-          else
-            TAG_NAME="v${MOD_VERSION}"
-          fi
-          echo "mod_version=${MOD_VERSION}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          BUMP="${{ inputs.bump || 'auto' }}"
+          python3 scripts/release_version.py \
+            --bump "$BUMP" \
+            --apply \
+            --notes-file "${{ runner.temp }}/release-notes.md" \
+            --github-output "$GITHUB_OUTPUT"
 
       - name: Set up JDK 25
+        if: steps.version.outputs.should_release == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
 
       - name: Set up Gradle
+        if: steps.version.outputs.should_release == 'true'
         uses: gradle/actions/setup-gradle@v4
 
       - name: Validate JSON, datapacks & assets
-        run: |
-          python3 - <<'PY'
-          import glob
-          import json
-          import os
-          import struct
+        if: steps.version.outputs.should_release == 'true'
+        run: python3 scripts/verify_mod.py --assets
 
-          json_files = sorted(glob.glob("src/**/*.json", recursive=True))
-          assert json_files, "No JSON files found under src/"
-          for path in json_files:
-              with open(path, "r", encoding="utf-8") as f:
-                  json.load(f)
-
-          with open("src/main/resources/fabric.mod.json", "r", encoding="utf-8") as f:
-              mod_meta = json.load(f)
-          assert mod_meta.get("id") == "spirits_and_stills"
-
-          with open("src/main/resources/data/spirits_and_stills/dimension_type/fermentia.json", "r", encoding="utf-8") as f:
-              dim_type = json.load(f)
-          assert dim_type.get("attributes", {}).get("minecraft:gameplay/water_evaporates") is True
-
-          with open("src/main/resources/data/spirits_and_stills/worldgen/noise_settings/fermentia.json", "r", encoding="utf-8") as f:
-              noise = json.load(f)
-          default_fluid = noise.get("default_fluid")
-          fluid_name = default_fluid.get("Name") if isinstance(default_fluid, dict) else default_fluid
-          assert fluid_name == "spirits_and_stills:liquid_alcohol"
-
-          effects = [
-              "tipsy", "hangover", "alcohol_poisoning", "cirrhosis",
-              "detox", "liquid_courage", "full_stomach", "good_company", "ethanol_soaked"
-          ]
-          for eff in effects:
-              tex = f"src/main/resources/assets/spirits_and_stills/textures/mob_effect/{eff}.png"
-              assert os.path.isfile(tex), f"Missing status icon: {tex}"
-              with open(tex, "rb") as f:
-                  header = f.read(24)
-              assert header[:8] == b"\x89PNG\r\n\x1a\n"
-              w, h = struct.unpack("!II", header[16:24])
-              assert (w, h) == (18, 18), f"Expected 18x18 icon for {tex}, got {w}x{h}"
-
-          for tex_name in ["cask_warden.png", "cask_warden_wither.png", "cask_warden_dragon.png", "cask_warden_warden.png"]:
-              assert os.path.isfile(f"src/main/resources/assets/spirits_and_stills/textures/entity/{tex_name}")
-          PY
-
-      - name: Clean build release artifacts
+      - name: Clean build release JARs
+        if: steps.version.outputs.should_release == 'true'
         run: |
           chmod +x gradlew
           ./gradlew clean build --no-daemon --stacktrace
 
       - name: Verify JAR & generate SHA256 checksums
+        if: steps.version.outputs.should_release == 'true'
         run: |
-          MOD_VERSION="${{ steps.meta.outputs.mod_version }}"
-          JAR="build/libs/spirits_and_stills-${MOD_VERSION}.jar"
-          SOURCES_JAR="build/libs/spirits_and_stills-${MOD_VERSION}-sources.jar"
-          test -f "$JAR"
-          test -f "$SOURCES_JAR"
-          CONTENTS=$(jar tf "$JAR")
-          for entry in \
-            "fabric.mod.json" \
-            "com/spiritsandstills/SpiritsAndStillsMod.class" \
-            "com/spiritsandstills/client/SpiritsAndStillsClient.class" \
-            "com/spiritsandstills/client/DrunkChaosClientHandler.class" \
-            "com/spiritsandstills/client/renderer/CaskWardenRenderState.class" \
-            "com/spiritsandstills/client/renderer/CaskWardenRenderer.class" \
-            "assets/spirits_and_stills/textures/entity/cask_warden.png" \
-            "assets/spirits_and_stills/textures/entity/cask_warden_wither.png" \
-            "assets/spirits_and_stills/textures/entity/cask_warden_dragon.png" \
-            "assets/spirits_and_stills/textures/entity/cask_warden_warden.png"; do
-            echo "$CONTENTS" | grep -Fx "$entry" > /dev/null || { echo "Missing JAR entry: $entry"; exit 1; }
-          done
-          (cd build/libs && sha256sum spirits_and_stills-${MOD_VERSION}*.jar > SHA256SUMS.txt)
+          python3 scripts/verify_mod.py --jar
+          NEXT_VERSION="${{ steps.version.outputs.next_version }}"
+          (cd build/libs && sha256sum spirits_and_stills-${NEXT_VERSION}*.jar > SHA256SUMS.txt)
           cat build/libs/SHA256SUMS.txt
 
       - name: Upload release assets artifact
+        if: steps.version.outputs.should_release == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: release-assets
+          name: release-assets-${{ steps.version.outputs.tag }}
           path: |
             build/libs/*.jar
             build/libs/SHA256SUMS.txt
-          retention-days: 7
+            ${{ runner.temp }}/release-notes.md
+          retention-days: 14
 
-  publish:
-    name: Publish GitHub Release
-    needs: verify
-    runs-on: ubuntu-latest
+      - name: Commit bumped version, create tag & push
+        if: steps.version.outputs.should_release == 'true' && inputs.dry_run != true
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-    steps:
-      - name: Download release assets
-        uses: actions/download-artifact@v4
-        with:
-          name: release-assets
-          path: dist
+          git add gradle.properties CHANGELOG.md README.md DOCUMENTATION.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): ${TAG} [skip ci]"
+          fi
 
-      - name: Create GitHub Release
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "Tag ${TAG} already exists; skipping tag creation."
+          else
+            git tag -a "${TAG}" -m "Spirits and Stills ${TAG}"
+          fi
+
+          git push origin HEAD:main
+          git push origin "${TAG}"
+
+      - name: Publish GitHub Release
+        if: steps.version.outputs.should_release == 'true' && inputs.dry_run != true
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.verify.outputs.release_tag }}
-          name: "Spirits and Stills v${{ needs.verify.outputs.mod_version }} (Minecraft 26.3)"
-          generate_release_notes: true
-          body: |
-            ## Requirements
-            - **Minecraft:** `26.3`
-            - **Fabric Loader:** `>=0.20.1`
-            - **Fabric API:** `0.169.0+26.3`
-            - **Java:** `25`
-
-            Drop `spirits_and_stills-${{ needs.verify.outputs.mod_version }}.jar` alongside Fabric API into your `.minecraft/mods/` directory.
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Spirits and Stills ${{ steps.version.outputs.tag }} (Minecraft 26.3)"
+          prerelease: ${{ inputs.prerelease == true }}
+          body_path: ${{ runner.temp }}/release-notes.md
           files: |
-            dist/*.jar
-            dist/SHA256SUMS.txt
+            build/libs/spirits_and_stills-${{ steps.version.outputs.next_version }}.jar
+            build/libs/spirits_and_stills-${{ steps.version.outputs.next_version }}-sources.jar
+            build/libs/SHA256SUMS.txt
