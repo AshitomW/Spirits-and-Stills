@@ -6,6 +6,8 @@ import com.spiritsandstills.alcohol.DrinkQuality;
 import com.spiritsandstills.item.AlcoholDrinkItem;
 import com.spiritsandstills.item.BreathalyzerItem;
 import com.spiritsandstills.item.BrewersLedgerItem;
+import com.spiritsandstills.item.CaskWardenHeartItem;
+import com.spiritsandstills.item.ElixirOfRenewalItem;
 import com.spiritsandstills.item.EternalTankardItem;
 import com.spiritsandstills.item.EthanolIgniterItem;
 import com.spiritsandstills.item.LiverCharmItem;
@@ -86,6 +88,15 @@ public final class ModItems {
 					RecoveryDrinkItem.Kind.CHARCOAL_TONIC
 			)
 	);
+	public static final Item ELIXIR_OF_RENEWAL = registerItem(
+			"elixir_of_renewal",
+			props -> new ElixirOfRenewalItem(
+					props.stacksTo(4)
+							.rarity(Rarity.EPIC)
+							.usingConvertsTo(Items.GLASS_BOTTLE)
+							.component(DataComponents.CONSUMABLE, ALCOHOL_CONSUMABLE)
+			)
+	);
 
 	public static final Item BREATHALYZER = registerItem("breathalyzer", props -> new BreathalyzerItem(props.stacksTo(1)));
 	public static final Item BREWERS_LEDGER = registerItem("brewers_ledger", props -> new BrewersLedgerItem(props.stacksTo(1)));
@@ -95,6 +106,7 @@ public final class ModItems {
 	public static final Item LIQUID_ALCOHOL_BUCKET = registerItem("liquid_alcohol_bucket", props -> new BucketItem(ModFluids.STILL_ALCOHOL, props.craftRemainder(Items.BUCKET).stacksTo(1)));
 
 	public static final Item LIVER_CHARM = registerItem("liver_charm", props -> new LiverCharmItem(props.stacksTo(1).rarity(Rarity.EPIC)));
+	public static final Item CASK_WARDEN_HEART = registerItem("cask_warden_heart", props -> new CaskWardenHeartItem(props.stacksTo(16).rarity(Rarity.EPIC)));
 	public static final Item ETERNAL_TANKARD = registerItem(
 			"eternal_tankard",
 			props -> new EternalTankardItem(props.stacksTo(1).rarity(Rarity.EPIC).component(DataComponents.CONSUMABLE, ALCOHOL_CONSUMABLE))
@@ -178,8 +190,10 @@ public final class ModItems {
 						output.accept(ETERNAL_TANKARD);
 						output.accept(DETOX_TEA);
 						output.accept(CHARCOAL_TONIC);
+						output.accept(ELIXIR_OF_RENEWAL);
 						output.accept(BREATHALYZER);
 						output.accept(LIVER_CHARM);
+						output.accept(CASK_WARDEN_HEART);
 						output.accept(ETHANOL_IGNITER);
 						output.accept(SOBRIETY_TOTEM);
 						output.accept(MOLOTOV_COCKTAIL);

@@ -14,6 +14,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "spirits_and_stills:cask_warden_heart"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "spirits_and_stills:eternal_tankard"
         }
       ],

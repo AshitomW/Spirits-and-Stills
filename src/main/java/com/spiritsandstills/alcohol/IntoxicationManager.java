@@ -284,6 +284,37 @@ public final class IntoxicationManager {
 		);
 	}
 
+	public static void onElixirOfRenewalConsumed(ServerPlayer player) {
+		ModAttachments.set(player, PlayerAlcoholData.DEFAULT);
+		applyMaxHealthPenalty(player, PlayerAlcoholData.DEFAULT);
+
+		player.removeEffect(ModEffects.CIRRHOSIS);
+		player.removeEffect(ModEffects.TIPSY);
+		player.removeEffect(ModEffects.HANGOVER);
+		player.removeEffect(ModEffects.ALCOHOL_POISONING);
+		player.removeEffect(ModEffects.ETHANOL_SOAKED);
+		player.removeEffect(MobEffects.NAUSEA);
+		player.removeEffect(MobEffects.DARKNESS);
+		player.removeEffect(MobEffects.SLOWNESS);
+		player.removeEffect(MobEffects.MINING_FATIGUE);
+
+		player.addEffect(new MobEffectInstance(ModEffects.DETOX, 20 * 60, 0));
+		player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 10, 1));
+		player.setHealth(player.getMaxHealth());
+
+		ServerLevel level = player.level();
+		level.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.9f, 1.05f);
+		level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
+		level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getEyeY(), player.getZ(), 24, 0.45, 0.45, 0.45, 0.15);
+		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getEyeY(), player.getZ(), 16, 0.5, 0.4, 0.5, 0.05);
+
+		player.sendSystemMessage(
+				Component.translatable("message.spirits_and_stills.elixir_of_renewal_used")
+						.withStyle(ChatFormatting.GREEN),
+				false
+		);
+	}
+
 	private static boolean hasInventoryItem(ServerPlayer player, Item item) {
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
 			if (player.getInventory().getItem(i).is(item)) {

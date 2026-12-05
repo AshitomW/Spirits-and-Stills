@@ -25,8 +25,9 @@ public class BrewersLedgerScreen extends Screen {
 					"",
 					"Chronic Liver Strain causes PERMANENT max-heart",
 					"loss (up to -5 Hearts, persists across death!).",
-					"Detox Tea, Charcoal Tonic & Springs clear acute",
-					"BAC/Poisoning to prevent further permanent loss."
+					"Detox Tea & Charcoal Tonic stop further loss;",
+					"craft Elixir of Renewal (from Cask Warden's",
+					"Heart) to completely reverse permanent damage."
 			)),
 			new Page("2. Crops, Stomping & Cellars", List.of(
 					"Grow Barley, Hops, and Wine Grapes.",
@@ -76,7 +77,7 @@ public class BrewersLedgerScreen extends Screen {
 					"to face The Cask Warden hallucination boss:",
 					"Colossus (Golem), Wither Delirium, Dragon",
 					"Delirium & Warden Delirium (Sonic Boom)!",
-					"Drops Liver Charm & The Eternal Tankard."
+					"Drops Liver Charm, Eternal Tankard & Heart."
 			))
 	);
 

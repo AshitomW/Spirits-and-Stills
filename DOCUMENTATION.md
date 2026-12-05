@@ -56,7 +56,7 @@ Drinking while already intoxicated escalates sharply: BAC gain multiplies by `1 
 
 Liver Strain builds whenever you drink (scaling heavily via `1 + BAC / 55`, bingeing `3+` drinks, lingering above `55%` BAC at `+0.18%/s`, or drinking high-strain spirits like Vodka, Absinthe, Gut-Rot, or Voidshine).
 
-- **Permanent by Default (`permanentHeartLoss: true`):** Once Liver Strain locks maximum hearts (`Cirrhosis`), those lost hearts **do not decay naturally while sober** (`strainDecayPerSecondWhenSober: 0.0`), **are not healed by Detox Tea, Charcoal Tonic, Sobriety Totem, or Detox Springs** (which instead purge acute BAC/Hangover/Poisoning to prevent *further* permanent damage), **persist 100% across death/respawn**, and cannot be removed with Milk Buckets. Server admins/configs can set `"permanentHeartLoss": false` or restore players with `/alcohol reset`.
+- **Permanent by Default (`permanentHeartLoss: true`):** Once Liver Strain locks maximum hearts (`Cirrhosis`), those lost hearts **do not decay naturally while sober** (`strainDecayPerSecondWhenSober: 0.0`), **are not healed by Detox Tea, Charcoal Tonic, Sobriety Totem, or Detox Springs** (which instead purge acute BAC/Hangover/Poisoning to prevent *further* permanent damage), **persist 100% across death/respawn**, and cannot be removed with Milk Buckets. **To reverse permanent heart loss:** defeat **The Cask Warden** for a **Cask Warden's Heart** and craft an **Elixir of Renewal**, or restore players via `/alcohol reset` / set `"permanentHeartLoss": false`.
 - **Safety Clamp:** Maximum health reduction is clamped so total max health never drops below `minMaxHealth` (default `6.0 HP` / **3 hearts**).
 
 | Liver Strain | `MAX_HEALTH` Penalty | Hearts Lost | HUD / Visual Indicator |
@@ -190,6 +190,7 @@ Stored via `spirits_and_stills:drink_quality` (`DataComponentType<DrinkQuality>`
 |---|---|---|
 | **Herbal Detox Tea** | `detox_tea` | `-25%` BAC, trims Hangover by `60%`, resets binge counter, grants **Detoxifying** (60s, `3x` natural BAC clearance) to prevent further permanent strain (also eases strain by `-15%` if `permanentHeartLoss` is `false`). Returns Glass Bottle. |
 | **Activated Charcoal Tonic** | `charcoal_tonic` | `-35%` BAC, immediately cures **Alcohol Poisoning**, resets binge counter, inflicts brief Nausea (4s). Returns Glass Bottle. |
+| **Elixir of Renewal** | `elixir_of_renewal` | Crafted from **Cask Warden's Heart**: completely reverses ALL permanent Liver Strain & restores all lost Max Hearts, clears acute BAC/Hangover/Poisoning/Cirrhosis/Tipsy, heals to full HP, and grants **Detox** (60s) + **Regeneration II** (10s). Returns Glass Bottle. |
 | **Vanilla Water Bottle** | `minecraft:potion` (`water`) | Reduces Hangover by `20s` and trims `-4%` BAC. |
 | **Copper Breathalyzer** | `breathalyzer` | **Hold in either hand** to reveal the detailed Alcohol Status HUD panel; right-click (1s cooldown) to print exact BAC %, Stage, Liver Strain %, Permanent Hearts Lost, Hangover seconds, and Staggered Damage pool. |
 | **Sobriety Totem** | `sobriety_totem` | Consumed on use: `-40%` BAC, cures Hangover & Alcohol Poisoning, and teleports you back from *The Fermentia* to your saved Overworld return point. |
@@ -200,6 +201,7 @@ Stored via `spirits_and_stills:drink_quality` (`DataComponentType<DrinkQuality>`
 | **Molotov Proof Bomb** | `molotov_cocktail` | Throwable flask (`16` stack, 0.75s cooldown): shatters into ground fire patches, deals `4.0` fire damage, ignites for `5s`, and inflicts **Ethanol-Soaked** (`12s`) + **Tipsy II** (`10s`) in a `3.5`-block radius. |
 | **Ethanol Igniter** | `ethanol_igniter` | `64` durability tool: **(1)** Lights *Charred Barrel Staves* portals; **(2)** Detonates *Alcohol Vapor* blocks; **(3)** Right-clicking air at `30%+` BAC breathes a `5.5`-block cone of fire (`4.5` fire dmg + `4s` burn, costs `-10%` BAC & `2` durability). |
 | **Alchemist's Liver Charm** | `liver_charm` | Boss drop: passively cuts Liver Strain gain by `40%` while anywhere in your inventory. |
+| **Cask Warden's Heart** | `cask_warden_heart` | Guaranteed boss drop from *The Cask Warden*: key ingredient used to craft the **Elixir of Renewal**. |
 | **The Eternal Tankard** | `eternal_tankard` | Boss drop: reusable drink (`30s` cooldown) granting Resistance I (40s), Regeneration I (20s), and `+10%` BAC. |
 
 ---
@@ -266,7 +268,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
   - **Form 1 — Wither Delirium (Wither, Purple Bar):** Levitates above targets firing **Wither Skulls** (`Wither` & `Darkness` aura pulses).
   - **Form 2 — Dragon Delirium (Ender Dragon, Red Bar):** Aggressive aerial swoops hurling **Molotov Proof Bombs** and lingering Dragon-Breath clouds (`Tipsy III` + `Alcohol Poisoning`).
   - **Form 3 — Warden Delirium (The Warden, Blue Bar):** Grounded sculk stalker pulsing **Darkness** + heartbeat audio and charging a telegraphed armor-piercing **Sonic Boom** beam (`10.0` sonic damage + heavy knockback + `+10%` BAC).
-- **Guaranteed Boss Drops:** **Alchemist's Liver Charm** (`liver_charm`), **The Eternal Tankard** (`eternal_tankard`), and `2–4` **Ether-Yeast Crystals**.
+- **Guaranteed Boss Drops:** **Alchemist's Liver Charm** (`liver_charm`), **Cask Warden's Heart** (`cask_warden_heart`), **The Eternal Tankard** (`eternal_tankard`), and `2–4` **Ether-Yeast Crystals**.
 
 ### 9.3 Brewmaster Villager (`spirits_and_stills:brewmaster`)
 - **Job Site Block:** **Fermentation Barrel** (`brewmaster_poi`).
@@ -306,7 +308,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
       - `planar_proof` (*190-Proof Madness*, Challenge) — Obtain 190-Proof Voidshine.
       - `cask_warden_slain` (*Last Call*, Challenge) — Defeat The Cask Warden.
 
-### 11.2 Complete Crafting Recipes (29 Total)
+### 11.2 Complete Crafting Recipes (30 Total)
 
 | Output | Ingredients / Pattern |
 |---|---|
@@ -329,6 +331,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
 | **Greasy Tavern Stew** | Shapeless: `Bowl` + `Cooked Beef` + `Baked Potato` |
 | **Herbal Detox Tea** | Shapeless: `Glass Bottle` + `Dried Kelp` + `Sugar` + `Sweet Berries` |
 | **Activated Charcoal Tonic** | Shapeless: `Glass Bottle` + `2x Charcoal` + `Sugar` |
+| **Elixir of Renewal** | Shaped: `Golden Apple` + `2x Herbal Detox Tea` + `Cask Warden's Heart` + `Ether-Yeast Crystal` (` G ` / `DHD` / ` E `) |
 | **Stout Ale** | Shapeless: `Glass Bottle` + `2x Wheat` + `Sugar` |
 | **Spiced Mead** | Shapeless: `Honey Bottle` + `Sugar` + `Glow Berries` |
 | **Red Wine** | Shapeless: `Glass Bottle` + `2x Sweet Berries` + `Sugar` |
