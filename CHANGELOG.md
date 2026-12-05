@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [v0.2.2] - 2026-12-05
+
+### Fixed
+- fix: tame tipsy camera wobble and trap blackout-rift players in The Fermentia (`a63c067`)
+
 ## [v0.2.1] - 2026-12-05
 
 ### Maintenance
