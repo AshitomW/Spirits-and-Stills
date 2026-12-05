@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-05
+
+### Added & Improved
+- feat: unify AlcoholThresholds, enforce machine brewing for Tier 2-3, clarify detox, and add 8 new drinks (`4aa0fb7`)
+
 ## [v0.2.2] - 2026-12-05
 
 ### Fixed
