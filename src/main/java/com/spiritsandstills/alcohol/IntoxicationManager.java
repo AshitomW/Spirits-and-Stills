@@ -88,7 +88,7 @@ public final class IntoxicationManager {
 
 		float newBac = PlayerAlcoholData.clampPercent(current.bac() + bacGain);
 		float strainGain;
-		if (newBac >= 55.0f || newBinge >= 3) {
+		if (newBac >= AlcoholThresholds.BAC_DRUNK || newBinge >= 3) {
 			strainGain = (4.5f + Math.max(0, newBinge - 2) * 2.5f) * profile.strainFactor() * quality.strainMultiplier() * strainEscalation * strainDefense;
 		} else {
 			strainGain = 1.25f * profile.strainFactor() * quality.strainMultiplier() * strainEscalation * strainDefense;
@@ -157,6 +157,37 @@ public final class IntoxicationManager {
 				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 15, 1));
 				player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 20 * 15, 1));
 			}
+			case BLAZING_AURA -> {
+				List<LivingEntity> nearby = level.getEntitiesOfClass(
+						LivingEntity.class,
+						new AABB(player.blockPosition()).inflate(4.5),
+						entity -> entity != player && entity.isAlive()
+				);
+				for (LivingEntity target : nearby) {
+					target.igniteForSeconds(4.0f);
+				}
+				level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 18, 1.2, 0.5, 1.2, 0.05);
+				level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.7f, 1.1f);
+				player.addEffect(new MobEffectInstance(ModEffects.ETHANOL_SOAKED, 20 * 6, 0));
+			}
+			case PHANTOM_CHILL -> {
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 15, 0));
+				player.causeFoodExhaustion(2.5f);
+				level.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_SWOOP, SoundSource.PLAYERS, 0.7f, 1.0f);
+			}
+			case DESERT_HEAT -> {
+				var impulse = player.getLookAngle().scale(0.55).add(0.0, 0.25, 0.0);
+				player.push(impulse.x, impulse.y, impulse.z);
+				player.syncVelocity = true;
+				player.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 12, 0));
+				player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 20 * 20, 0));
+				level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.5, player.getZ(), 10, 0.4, 0.3, 0.4, 0.04);
+			}
+			case ASTRAL_LEAP -> {
+				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 45, 0));
+				level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.8, 0.8, 0.8, 0.05);
+				level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.1f);
+			}
 			default -> {
 			}
 		}
@@ -177,7 +208,7 @@ public final class IntoxicationManager {
 			);
 		}
 
-		if (newBac >= 95.0f && !player.level().dimension().equals(ModDimensions.FERMENTIA)) {
+		if (newBac >= AlcoholThresholds.BAC_BLACKOUT_RIFT && !player.level().dimension().equals(ModDimensions.FERMENTIA)) {
 			triggerBlackoutRift(player);
 		}
 	}
@@ -190,7 +221,7 @@ public final class IntoxicationManager {
 		float newBac = PlayerAlcoholData.clampPercent(current.bac() + delta);
 		PlayerAlcoholData updated = current.withBac(newBac);
 		ModAttachments.set(player, updated);
-		if (newBac >= 95.0f && !player.level().dimension().equals(ModDimensions.FERMENTIA)) {
+		if (newBac >= AlcoholThresholds.BAC_BLACKOUT_RIFT && !player.level().dimension().equals(ModDimensions.FERMENTIA)) {
 			triggerBlackoutRift(player);
 		}
 	}
@@ -369,42 +400,42 @@ public final class IntoxicationManager {
 		if (bac > 0.0f) {
 			bac = Math.max(0.0f, bac - ModConfig.get().bacDecayPerSecond * decayMult);
 
-			if (bac >= 20.0f) {
-				int tipsyAmp = bac >= 65.0f ? 2 : (bac >= 40.0f ? 1 : 0);
+			if (bac >= AlcoholThresholds.BAC_TIPSY) {
+				int tipsyAmp = bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK ? 2
+						: (bac >= AlcoholThresholds.BAC_DRUNK ? 1 : 0);
 				player.addEffect(new MobEffectInstance(ModEffects.TIPSY, 45, tipsyAmp, true, false, true));
 			}
 
-			if (bac >= 40.0f) {
-				player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, bac >= 65.0f ? 1 : 0, true, false, true));
+			if (bac >= AlcoholThresholds.BAC_DRUNK) {
+				player.addEffect(new MobEffectInstance(
+						MobEffects.SLOWNESS, 45, bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK ? 1 : 0, true, false, true
+				));
+				strain = PlayerAlcoholData.clampPercent(strain + 0.18f);
+				player.causeFoodExhaustion(bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK ? 0.35f : 0.18f);
 				executeRandomDrunkAction(player, bac);
 			}
 
-			if (bac >= 55.0f) {
-				strain = PlayerAlcoholData.clampPercent(strain + 0.18f);
-				player.causeFoodExhaustion(bac >= 65.0f ? 0.35f : 0.18f);
-			}
-
-			if (bac >= 65.0f) {
+			if (bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK) {
 				player.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, 45, 0, true, false, true));
 				if (level.getGameTime() % 140L == 0L) {
 					player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, true, false, false));
 				}
 			}
 
-			if (bac >= 70.0f && level.getGameTime() % 280L == 0L) {
+			if (bac >= AlcoholThresholds.BAC_NAUSEA && level.getGameTime() % 280L == 0L) {
 				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 4, 0, true, false, false));
 			}
 
-			if (bac >= 80.0f) {
-				int poisonAmp = bac >= 85.0f ? 1 : 0;
+			if (bac >= AlcoholThresholds.BAC_POISONING) {
+				int poisonAmp = bac >= AlcoholThresholds.BAC_LETHAL_POISONING ? 1 : 0;
 				player.addEffect(new MobEffectInstance(ModEffects.ALCOHOL_POISONING, 60, poisonAmp, true, true, true));
 				if (level.getGameTime() % 40L == 0L) {
 					level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.PLAYERS, 0.55f, 0.55f);
 				}
 			}
 
-			if (bac <= 0.0f && peak >= 55.0f) {
-				int newHangover = Math.round(20 * (35 + (peak - 55.0f) * 1.5f));
+			if (bac <= 0.0f && peak >= AlcoholThresholds.BAC_DRUNK) {
+				int newHangover = Math.round(20 * (35 + (peak - AlcoholThresholds.BAC_DRUNK) * 1.5f));
 				hangover = Math.max(hangover, newHangover);
 				peak = 0.0f;
 				binge = 0;
@@ -425,8 +456,8 @@ public final class IntoxicationManager {
 			player.addEffect(new MobEffectInstance(ModEffects.HANGOVER, Math.max(30, hangover), 0, true, true, true));
 		}
 
-		if (strain >= 25.0f) {
-			int cirrhosisAmp = strain >= 75.0f ? 1 : 0;
+		if (strain >= AlcoholThresholds.STRAIN_TIER_1) {
+			int cirrhosisAmp = strain >= AlcoholThresholds.STRAIN_TIER_3 ? 1 : 0;
 			player.addEffect(new MobEffectInstance(ModEffects.CIRRHOSIS, 45, cirrhosisAmp, true, false, true));
 		}
 
@@ -442,12 +473,12 @@ public final class IntoxicationManager {
 	private static void executeRandomDrunkAction(ServerPlayer player, float bac) {
 		RandomSource rng = player.getRandom();
 		ServerLevel level = player.level();
-		float chance = Math.min(0.65f, 0.30f + ((bac - 40.0f) / 60.0f) * 0.35f);
+		float chance = Math.min(0.65f, 0.30f + ((bac - AlcoholThresholds.BAC_DRUNK) / (100.0f - AlcoholThresholds.BAC_DRUNK)) * 0.35f);
 		if (rng.nextFloat() >= chance) {
 			return;
 		}
 
-		if (bac >= 65.0f && rng.nextFloat() < 0.15f) {
+		if (bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK && rng.nextFloat() < 0.15f) {
 			ItemStack held = player.getMainHandItem();
 			Item item = held.getItem();
 			if (!held.isEmpty()
@@ -506,7 +537,7 @@ public final class IntoxicationManager {
 		}
 		PlayerAlcoholData data = ModAttachments.get(player);
 
-		if (data.bac() >= 55.0f && source.is(DamageTypeTags.IS_FALL)) {
+		if (data.bac() >= AlcoholThresholds.BAC_DRUNK && source.is(DamageTypeTags.IS_FALL)) {
 			amount *= 1.25f;
 		}
 

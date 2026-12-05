@@ -2,6 +2,7 @@ package com.spiritsandstills.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.spiritsandstills.alcohol.AlcoholThresholds;
 import com.spiritsandstills.alcohol.PlayerAlcoholData;
 import com.spiritsandstills.config.ModConfig;
 import com.spiritsandstills.registry.ModAttachments;
@@ -27,11 +28,11 @@ public abstract class GameRendererMixin {
 		}
 		PlayerAlcoholData data = player.getAttachedOrElse(ModAttachments.PLAYER_ALCOHOL, PlayerAlcoholData.DEFAULT);
 		float bac = data.bac();
-		if (bac < 25.0f) {
+		if (bac < AlcoholThresholds.BAC_TIPSY) {
 			return;
 		}
 
-		float intensity = Math.min(1.0f, (bac - 25.0f) / 75.0f);
+		float intensity = Math.min(1.0f, (bac - AlcoholThresholds.BAC_TIPSY) / (100.0f - AlcoholThresholds.BAC_TIPSY));
 		float time = (player.tickCount + cameraState.cameraEntityPartialTicks) * 0.055f;
 
 		float rollDegrees = (float) Math.sin(time) * (1.2f + 3.8f * intensity);

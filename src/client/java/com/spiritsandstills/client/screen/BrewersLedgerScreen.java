@@ -18,10 +18,10 @@ public class BrewersLedgerScreen extends Screen {
 			new Page("1. Intoxication & Liver Strain", List.of(
 					"Hold a Copper Breathalyzer to view the live HUD.",
 					"Drinks escalate heavily (each extra sip hits harder):",
-					"- 25%+: Smooth tipsy sway; 50%+: dizzy drift.",
-					"- 40%+: Stumbles, hops, burps, phantom sounds.",
-					"- 65%+: Hotbar slips & butterfingers drops.",
-					"- 80%+: Alcohol Poisoning (lethal 85%+, Rift 95%+).",
+					"- 25%+: Tipsy I sway; 50%+: Drunk + look drift.",
+					"- 50%+: Stumbles, hops, burps, phantom sounds.",
+					"- 65%+: Tipsy III, hotbar slips & item drops.",
+					"- 80%+: Alcohol Poisoning (lethal 90%+, Rift 95%+).",
 					"",
 					"Chronic Liver Strain causes PERMANENT max-heart",
 					"loss (up to -5 Hearts, persists across death!).",
@@ -42,18 +42,15 @@ public class BrewersLedgerScreen extends Screen {
 					"  4th-tier Cellar Reserve (180s)!"
 			)),
 			new Page("3. Copper Stills, Cocktails & Taverns", List.of(
-					"Feed Coal, Charcoal, or Pure Ethanol into",
-					"a Copper Still to distill Tier 1 drinks",
-					"into Bourbon, Vodka, Rum, Absinthe,",
-					"Pure Ethanol, or 190-Proof Voidshine.",
+					"Feed Coal/Charcoal or Ethanol into a Copper",
+					"Still (mandatory for Tier 2-3 spirits!) to",
+					"distill Bourbon, Vodka, Rum, Absinthe, Brandy,",
+					"Phantom Gin, Tequila, Voidshine & Ambrosia.",
 					"",
-					"Cocktail Shaker: combine 2 drinks +",
-					"optional Blaze Powder or Honey/Berries",
-					"for Molten Mule, Amber Sunrise, or",
-					"Velvet Fang (bad mixes make Gut-Rot!).",
-					"Store bottles on Bottle Racks, clink with",
-					"friends for Good Company (-50% strain),",
-					"or trade with a Brewmaster Villager!"
+					"Cocktail Shaker: mix 2 drinks + optional",
+					"Blaze, Honey/Berries, Prismarine or Feather",
+					"for 6 cocktails (bad mixes make Gut-Rot!).",
+					"Clink drinks for Good Company (-50% strain)!"
 			)),
 			new Page("4. Tavern Food & Combat Tricks", List.of(
 					"Tavern Pretzels, Aged Cheese & Greasy Stew",

@@ -1,5 +1,6 @@
 package com.spiritsandstills.client;
 
+import com.spiritsandstills.alcohol.AlcoholThresholds;
 import com.spiritsandstills.alcohol.PlayerAlcoholData;
 import com.spiritsandstills.config.ModConfig;
 import com.spiritsandstills.registry.ModAttachments;
@@ -21,13 +22,13 @@ public final class ChatSlurHandler {
 				return message;
 			}
 			PlayerAlcoholData data = player.getAttachedOrElse(ModAttachments.PLAYER_ALCOHOL, PlayerAlcoholData.DEFAULT);
-			if (data.bac() < 55.0f) {
+			if (data.bac() < AlcoholThresholds.BAC_DRUNK) {
 				return message;
 			}
 			String slurred = message
 					.replace("s", "sh")
 					.replace("S", "Sh");
-			if (data.bac() >= 75.0f && player.getRandom().nextFloat() < 0.35f) {
+			if (data.bac() >= AlcoholThresholds.BAC_NAUSEA && player.getRandom().nextFloat() < 0.35f) {
 				slurred = slurred + " *hic*";
 			}
 			return slurred;

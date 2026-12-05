@@ -30,7 +30,11 @@ public record AlcoholProfile(
 		SEA_LEGS_ON_LAND,
 		HALLUCINATIONS_AND_PULSE,
 		VOIDSHINE_BLACKOUT,
-		GUT_ROT_SICKNESS
+		GUT_ROT_SICKNESS,
+		BLAZING_AURA,
+		PHANTOM_CHILL,
+		DESERT_HEAT,
+		ASTRAL_LEAP
 	}
 
 	public static final AlcoholProfile STOUT_ALE = new AlcoholProfile(
@@ -188,11 +192,111 @@ public record AlcoholProfile(
 			"Nausea II, Hunger II, massive Liver Strain"
 	);
 
+	public static final AlcoholProfile DWARVEN_PORTER = new AlcoholProfile(
+			"dwarven_porter", 1, 16.0f, 0.95f,
+			List.of(
+					new BuffSpec(MobEffects.HASTE, 20 * 45, 1),
+					new BuffSpec(MobEffects.NIGHT_VISION, 20 * 60, 0)
+			),
+			SpecialSideEffect.ABSORPTION_AND_HEAVY,
+			"Haste II (45s), Night Vision (60s)",
+			"Sluggishness when Drunk+"
+	);
+
+	public static final AlcoholProfile GOLDEN_SAKE = new AlcoholProfile(
+			"golden_sake", 1, 17.0f, 0.90f,
+			List.of(
+					new BuffSpec(MobEffects.SPEED, 20 * 60, 0),
+					new BuffSpec(MobEffects.ABSORPTION, 20 * 45, 1),
+					new BuffSpec(MobEffects.REGENERATION, 20 * 25, 0)
+			),
+			SpecialSideEffect.NONE,
+			"Speed I, Absorption II, Regeneration I",
+			"Clean warrior spirit; watch binge buildup"
+	);
+
+	public static final AlcoholProfile FIREBRAND_BRANDY = new AlcoholProfile(
+			"firebrand_brandy", 2, 31.0f, 1.35f,
+			List.of(
+					new BuffSpec(MobEffects.FIRE_RESISTANCE, 20 * 120, 0),
+					new BuffSpec(MobEffects.STRENGTH, 20 * 45, 1),
+					new BuffSpec(MobEffects.ABSORPTION, 20 * 45, 1)
+			),
+			SpecialSideEffect.BLAZING_AURA,
+			"Fire Resist (120s), Strength II, Flame Burst",
+			"Soaks drinker in ethanol (6s); scorching backlash"
+	);
+
+	public static final AlcoholProfile PHANTOM_GIN = new AlcoholProfile(
+			"phantom_gin", 2, 29.0f, 1.30f,
+			List.of(
+					new BuffSpec(MobEffects.INVISIBILITY, 20 * 55, 0),
+					new BuffSpec(MobEffects.SPEED, 20 * 55, 1),
+					new BuffSpec(MobEffects.JUMP_BOOST, 20 * 55, 1)
+			),
+			SpecialSideEffect.PHANTOM_CHILL,
+			"Invisibility, Speed II, Jump Boost II (55s)",
+			"Eerie phantom chill & hunger drain"
+	);
+
+	public static final AlcoholProfile SUNFIRE_TEQUILA = new AlcoholProfile(
+			"sunfire_tequila", 2, 34.0f, 1.40f,
+			List.of(
+					new BuffSpec(MobEffects.STRENGTH, 20 * 50, 1),
+					new BuffSpec(MobEffects.SPEED, 20 * 50, 1),
+					new BuffSpec(MobEffects.HASTE, 20 * 50, 1)
+			),
+			SpecialSideEffect.DESERT_HEAT,
+			"Strength II, Speed II, Haste II + Burst Leap",
+			"Glowing (12s) & desert dehydration"
+	);
+
+	public static final AlcoholProfile KRAKENS_DEPTH = new AlcoholProfile(
+			"krakens_depth", 2, 28.0f, 1.20f,
+			List.of(
+					new BuffSpec(MobEffects.CONDUIT_POWER, 20 * 90, 0),
+					new BuffSpec(MobEffects.DOLPHINS_GRACE, 20 * 90, 0),
+					new BuffSpec(MobEffects.RESISTANCE, 20 * 60, 0)
+			),
+			SpecialSideEffect.SEA_LEGS_ON_LAND,
+			"Conduit Power (90s), Dolphin's Grace, Resist I",
+			"Clumsy sea-legs on dry land"
+	);
+
+	public static final AlcoholProfile VALKYRIES_KISS = new AlcoholProfile(
+			"valkyries_kiss", 2, 26.0f, 1.15f,
+			List.of(
+					new BuffSpec(MobEffects.JUMP_BOOST, 20 * 60, 2),
+					new BuffSpec(MobEffects.SLOW_FALLING, 20 * 75, 0),
+					new BuffSpec(MobEffects.SPEED, 20 * 60, 1),
+					new BuffSpec(MobEffects.REGENERATION, 20 * 30, 0)
+			),
+			SpecialSideEffect.NONE,
+			"Jump Boost III, Slow Falling, Speed II, Regen I",
+			"Airy balance; steady BAC rise"
+	);
+
+	public static final AlcoholProfile ASTRAL_AMBROSIA = new AlcoholProfile(
+			"astral_ambrosia", 3, 40.0f, 1.55f,
+			List.of(
+					new BuffSpec(MobEffects.RESISTANCE, 20 * 90, 1),
+					new BuffSpec(MobEffects.REGENERATION, 20 * 35, 1),
+					new BuffSpec(MobEffects.ABSORPTION, 20 * 90, 2),
+					new BuffSpec(MobEffects.LUCK, 20 * 120, 2),
+					new BuffSpec(MobEffects.NIGHT_VISION, 20 * 120, 0)
+			),
+			SpecialSideEffect.ASTRAL_LEAP,
+			"Resist II, Regen II, Absorption III, Luck III",
+			"High BAC & steep strain if binged"
+	);
+
 	public static final List<AlcoholProfile> ALL = List.of(
 			STOUT_ALE, SPICED_MEAD, RED_WINE, HARD_CIDER,
+			DWARVEN_PORTER, GOLDEN_SAKE,
 			BOURBON_WHISKEY, FROSTBITE_VODKA, SPICED_RUM, ABSINTHE,
-			NECTAR_OF_THE_VAT, VOIDSHINE,
-			MOLTEN_MULE, AMBER_SUNRISE, VELVET_FANG, GUT_ROT
+			FIREBRAND_BRANDY, PHANTOM_GIN, SUNFIRE_TEQUILA,
+			NECTAR_OF_THE_VAT, VOIDSHINE, ASTRAL_AMBROSIA,
+			MOLTEN_MULE, AMBER_SUNRISE, VELVET_FANG, KRAKENS_DEPTH, VALKYRIES_KISS, GUT_ROT
 	);
 
 	public static AlcoholProfile byId(String id) {

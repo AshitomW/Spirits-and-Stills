@@ -146,7 +146,7 @@ public class FermentationBarrelBlockEntity extends BlockEntity {
 	public boolean tryCollectOrStatus(ItemStack held, ServerPlayer player) {
 		if (isEmpty()) {
 			player.sendSystemMessage(
-					Component.literal("Empty Barrel: insert Mashes/Musts, Barley, Hops, Grapes, Apples, Planar Yeast, or a drink to age.")
+					Component.literal("Empty Barrel: insert Mashes, Barley, Hops, Grapes, Apples, Beetroot, Sugar Cane, Planar Yeast, or a bottle to age.")
 							.withStyle(ChatFormatting.GRAY),
 					true
 			);
@@ -230,6 +230,8 @@ public class FermentationBarrelBlockEntity extends BlockEntity {
 		if (item == ModItems.HOPS || item == Items.HONEY_BOTTLE) return AlcoholProfile.SPICED_MEAD.id();
 		if (item == ModItems.GRAPE_MUST || item == ModItems.WINE_GRAPES || item == Items.SWEET_BERRIES) return AlcoholProfile.RED_WINE.id();
 		if (item == ModItems.APPLE_MUST || item == Items.APPLE) return AlcoholProfile.HARD_CIDER.id();
+		if (item == Items.BEETROOT || item == Items.BROWN_MUSHROOM) return AlcoholProfile.DWARVEN_PORTER.id();
+		if (item == Items.SUGAR_CANE || item == Items.BAMBOO) return AlcoholProfile.GOLDEN_SAKE.id();
 		if (item == ModItems.PLANAR_YEAST) return AlcoholProfile.NECTAR_OF_THE_VAT.id();
 		return null;
 	}

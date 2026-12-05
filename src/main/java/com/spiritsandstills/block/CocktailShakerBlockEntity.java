@@ -62,13 +62,16 @@ public class CocktailShakerBlockEntity extends BlockEntity {
 				drink2 = id;
 				consume(held, player);
 				setChanged();
-				player.sendSystemMessage(Component.literal("Added " + id.replace('_', ' ') + " (2/2). Add a garnish (Blaze/Honey/Berries) or click empty-handed to shake!").withStyle(ChatFormatting.GREEN), true);
+				player.sendSystemMessage(Component.literal("Added " + id.replace('_', ' ') + " (2/2). Add a garnish (Blaze/Honey/Berries/Prismarine/Feather) or click empty-handed to shake!").withStyle(ChatFormatting.GREEN), true);
 				return true;
 			}
 		}
 
 		if (garnish.isEmpty() && !drink1.isEmpty() && !drink2.isEmpty() && isGarnish(held.getItem())) {
-			garnish = held.is(Items.BLAZE_POWDER) ? "blaze" : "sweet";
+			if (held.is(Items.BLAZE_POWDER)) garnish = "blaze";
+			else if (held.is(Items.PRISMARINE_SHARD)) garnish = "ocean";
+			else if (held.is(Items.FEATHER)) garnish = "sky";
+			else garnish = "sweet";
 			consume(held, player);
 			setChanged();
 			player.sendSystemMessage(Component.literal("Added garnish! Click empty-handed to shake cocktail.").withStyle(ChatFormatting.AQUA), true);
@@ -102,12 +105,17 @@ public class CocktailShakerBlockEntity extends BlockEntity {
 			return true;
 		}
 
-		player.sendSystemMessage(Component.literal("Cocktail Shaker: insert 2 drinks (+ optional Blaze Powder or Honey/Berries) then shake!").withStyle(ChatFormatting.GRAY), true);
+		player.sendSystemMessage(Component.literal("Cocktail Shaker: insert 2 drinks (+ optional Blaze/Honey/Berries/Prismarine/Feather) then shake!").withStyle(ChatFormatting.GRAY), true);
 		return false;
 	}
 
 	private static boolean isGarnish(Item item) {
-		return item == Items.BLAZE_POWDER || item == Items.HONEY_BOTTLE || item == Items.GLOW_BERRIES || item == Items.SWEET_BERRIES;
+		return item == Items.BLAZE_POWDER
+				|| item == Items.HONEY_BOTTLE
+				|| item == Items.GLOW_BERRIES
+				|| item == Items.SWEET_BERRIES
+				|| item == Items.PRISMARINE_SHARD
+				|| item == Items.FEATHER;
 	}
 
 	private static void consume(ItemStack held, ServerPlayer player) {
@@ -124,6 +132,16 @@ public class CocktailShakerBlockEntity extends BlockEntity {
 		}
 		if ("blaze".equals(garnish) || hasPair(d1, d2, AlcoholProfile.BOURBON_WHISKEY.id(), AlcoholProfile.SPICED_RUM.id())) {
 			return AlcoholProfile.MOLTEN_MULE.id();
+		}
+		if ("ocean".equals(garnish)
+				|| hasPair(d1, d2, AlcoholProfile.SPICED_RUM.id(), AlcoholProfile.FROSTBITE_VODKA.id())
+				|| hasPair(d1, d2, AlcoholProfile.SPICED_RUM.id(), AlcoholProfile.PHANTOM_GIN.id())) {
+			return AlcoholProfile.KRAKENS_DEPTH.id();
+		}
+		if ("sky".equals(garnish)
+				|| hasPair(d1, d2, AlcoholProfile.GOLDEN_SAKE.id(), AlcoholProfile.SPICED_MEAD.id())
+				|| hasPair(d1, d2, AlcoholProfile.PHANTOM_GIN.id(), AlcoholProfile.HARD_CIDER.id())) {
+			return AlcoholProfile.VALKYRIES_KISS.id();
 		}
 		if ("sweet".equals(garnish) || hasPair(d1, d2, AlcoholProfile.SPICED_MEAD.id(), AlcoholProfile.HARD_CIDER.id())) {
 			return AlcoholProfile.AMBER_SUNRISE.id();

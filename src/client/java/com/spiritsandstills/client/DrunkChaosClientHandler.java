@@ -1,5 +1,6 @@
 package com.spiritsandstills.client;
 
+import com.spiritsandstills.alcohol.AlcoholThresholds;
 import com.spiritsandstills.alcohol.PlayerAlcoholData;
 import com.spiritsandstills.config.ModConfig;
 import com.spiritsandstills.registry.ModAttachments;
@@ -20,17 +21,17 @@ public final class DrunkChaosClientHandler {
 			}
 			PlayerAlcoholData data = player.getAttachedOrElse(ModAttachments.PLAYER_ALCOHOL, PlayerAlcoholData.DEFAULT);
 			float bac = data.bac();
-			if (bac < 50.0f) {
+			if (bac < AlcoholThresholds.BAC_DRUNK) {
 				return;
 			}
 
-			float intensity = Math.min(1.0f, (bac - 50.0f) / 50.0f);
+			float intensity = Math.min(1.0f, (bac - AlcoholThresholds.BAC_DRUNK) / (100.0f - AlcoholThresholds.BAC_DRUNK));
 			double t = player.tickCount * 0.06;
 			double dyaw = Math.sin(t) * (0.35 + 0.9 * intensity);
 			double dpitch = Math.cos(t * 0.7) * (0.15 + 0.4 * intensity);
 			player.turn(dyaw, dpitch);
 
-			if (bac >= 65.0f && mc.mouseHandler.isMouseGrabbed()) {
+			if (bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK && mc.mouseHandler.isMouseGrabbed()) {
 				if (slotSlipCooldown > 0) {
 					slotSlipCooldown--;
 				} else if (player.getRandom().nextFloat() < 0.02f) {

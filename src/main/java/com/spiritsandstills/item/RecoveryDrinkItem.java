@@ -47,7 +47,7 @@ public class RecoveryDrinkItem extends Item {
 			TooltipFlag flag
 	) {
 		if (kind == Kind.DETOX_TEA) {
-			tooltipAdder.accept(Component.literal("-20% BAC, eases Hangover, stops new strain (permanent HP loss remains)")
+			tooltipAdder.accept(Component.literal("-25% BAC, eases Hangover, stops new strain (permanent HP loss remains)")
 					.withStyle(ChatFormatting.AQUA));
 			tooltipAdder.accept(Component.literal("Grants Detox (60s) for 3x faster BAC clearance")
 					.withStyle(ChatFormatting.GREEN));

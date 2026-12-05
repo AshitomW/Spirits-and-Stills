@@ -55,19 +55,27 @@ public final class ModItems {
 	public static final Item SPICED_MEAD = registerAlcohol(AlcoholProfile.SPICED_MEAD, Rarity.COMMON);
 	public static final Item RED_WINE = registerAlcohol(AlcoholProfile.RED_WINE, Rarity.COMMON);
 	public static final Item HARD_CIDER = registerAlcohol(AlcoholProfile.HARD_CIDER, Rarity.COMMON);
+	public static final Item DWARVEN_PORTER = registerAlcohol(AlcoholProfile.DWARVEN_PORTER, Rarity.COMMON);
+	public static final Item GOLDEN_SAKE = registerAlcohol(AlcoholProfile.GOLDEN_SAKE, Rarity.COMMON);
 
 	public static final Item BOURBON_WHISKEY = registerAlcohol(AlcoholProfile.BOURBON_WHISKEY, Rarity.UNCOMMON);
 	public static final Item FROSTBITE_VODKA = registerAlcohol(AlcoholProfile.FROSTBITE_VODKA, Rarity.UNCOMMON);
 	public static final Item SPICED_RUM = registerAlcohol(AlcoholProfile.SPICED_RUM, Rarity.UNCOMMON);
 	public static final Item ABSINTHE = registerAlcohol(AlcoholProfile.ABSINTHE, Rarity.RARE);
+	public static final Item FIREBRAND_BRANDY = registerAlcohol(AlcoholProfile.FIREBRAND_BRANDY, Rarity.UNCOMMON);
+	public static final Item PHANTOM_GIN = registerAlcohol(AlcoholProfile.PHANTOM_GIN, Rarity.RARE);
+	public static final Item SUNFIRE_TEQUILA = registerAlcohol(AlcoholProfile.SUNFIRE_TEQUILA, Rarity.UNCOMMON);
 
 	public static final Item MOLTEN_MULE = registerAlcohol(AlcoholProfile.MOLTEN_MULE, Rarity.UNCOMMON);
 	public static final Item AMBER_SUNRISE = registerAlcohol(AlcoholProfile.AMBER_SUNRISE, Rarity.UNCOMMON);
 	public static final Item VELVET_FANG = registerAlcohol(AlcoholProfile.VELVET_FANG, Rarity.RARE);
+	public static final Item KRAKENS_DEPTH = registerAlcohol(AlcoholProfile.KRAKENS_DEPTH, Rarity.RARE);
+	public static final Item VALKYRIES_KISS = registerAlcohol(AlcoholProfile.VALKYRIES_KISS, Rarity.RARE);
 	public static final Item GUT_ROT = registerAlcohol(AlcoholProfile.GUT_ROT, Rarity.COMMON);
 
 	public static final Item NECTAR_OF_THE_VAT = registerAlcohol(AlcoholProfile.NECTAR_OF_THE_VAT, Rarity.RARE);
 	public static final Item VOIDSHINE = registerAlcohol(AlcoholProfile.VOIDSHINE, Rarity.EPIC);
+	public static final Item ASTRAL_AMBROSIA = registerAlcohol(AlcoholProfile.ASTRAL_AMBROSIA, Rarity.EPIC);
 
 	public static final Item DETOX_TEA = registerItem(
 			"detox_tea",
@@ -177,16 +185,24 @@ public final class ModItems {
 						output.accept(SPICED_MEAD);
 						output.accept(RED_WINE);
 						output.accept(HARD_CIDER);
+						output.accept(DWARVEN_PORTER);
+						output.accept(GOLDEN_SAKE);
 						output.accept(BOURBON_WHISKEY);
 						output.accept(FROSTBITE_VODKA);
 						output.accept(SPICED_RUM);
 						output.accept(ABSINTHE);
+						output.accept(FIREBRAND_BRANDY);
+						output.accept(PHANTOM_GIN);
+						output.accept(SUNFIRE_TEQUILA);
 						output.accept(MOLTEN_MULE);
 						output.accept(AMBER_SUNRISE);
 						output.accept(VELVET_FANG);
+						output.accept(KRAKENS_DEPTH);
+						output.accept(VALKYRIES_KISS);
 						output.accept(GUT_ROT);
 						output.accept(NECTAR_OF_THE_VAT);
 						output.accept(VOIDSHINE);
+						output.accept(ASTRAL_AMBROSIA);
 						output.accept(ETERNAL_TANKARD);
 						output.accept(DETOX_TEA);
 						output.accept(CHARCOAL_TONIC);

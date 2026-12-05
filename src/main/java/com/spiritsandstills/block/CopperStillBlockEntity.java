@@ -122,7 +122,7 @@ public class CopperStillBlockEntity extends BlockEntity {
 				return true;
 			}
 			player.sendSystemMessage(
-					Component.literal("Copper Still: feed Coal/Charcoal fuel and a Tier 1 drink, Sugar/Barley (Ethanol), or Ether-Yeast Crystal (Voidshine).")
+					Component.literal("Copper Still: feed Coal/Charcoal fuel and a Tier 1 brew, Cactus, Nectar of the Vat, Sugar/Barley, or Ether-Yeast Crystal.")
 							.withStyle(ChatFormatting.GRAY),
 					true
 			);
@@ -148,7 +148,11 @@ public class CopperStillBlockEntity extends BlockEntity {
 		if (item == ModItems.HARD_CIDER) return AlcoholProfile.FROSTBITE_VODKA.id();
 		if (item == ModItems.SPICED_MEAD) return AlcoholProfile.SPICED_RUM.id();
 		if (item == ModItems.RED_WINE) return AlcoholProfile.ABSINTHE.id();
+		if (item == ModItems.DWARVEN_PORTER) return AlcoholProfile.FIREBRAND_BRANDY.id();
+		if (item == ModItems.GOLDEN_SAKE) return AlcoholProfile.PHANTOM_GIN.id();
+		if (item == Items.CACTUS) return AlcoholProfile.SUNFIRE_TEQUILA.id();
 		if (item == ModItems.BARLEY || item == Items.SUGAR) return "pure_ethanol";
+		if (item == ModItems.NECTAR_OF_THE_VAT) return AlcoholProfile.ASTRAL_AMBROSIA.id();
 		if (item == ModItems.ETHER_YEAST_CRYSTAL) return AlcoholProfile.VOIDSHINE.id();
 		return null;
 	}

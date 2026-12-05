@@ -43,18 +43,18 @@ Drinking while already intoxicated escalates sharply: BAC gain multiplies by `1 
 | BAC Range | Threshold Tier | HUD Color | Active Effects, Camera Chaos & Random Actions |
 |---|---|---|---|
 | `0.0%` – `0.9%` | **Sober** | Gray (`#AAAAAA`) | Clear-headed. Chronic Liver Strain stays locked when `permanentHeartLoss` is `true` (configurable). |
-| `1.0%` – `19.9%` | **Buzzed** | Green (`#7CE06E`) | Drink buffs active; minimal penalties. |
-| `20.0%` – `39.9%` | **Tipsy** | Gold (`#F2C94C`) | **Tipsy I**, smooth playable sinusoidal camera sway (`25%+`, up to `~5°` roll / `~1.5°` pitch); warm edge vignette (`25%+`). |
-| `40.0%` – `64.9%` | **Drunk** | Orange (`#F2994A`) | **Tipsy II**, **Slowness I**, gentle dizzy look drift (`50%+`), chat slurring (`55%+`), `+25%` fall damage (`55%+`), passive `+0.18%/s` strain (`55%+`), `+0.18`–`0.35` exhaustion/s, plus **random drunk actions** (30%–65% chance per second: violent stumble lunge, involuntary hop, air-punch swing `*hic*`, loud burp + bubbles, or phantom Creeper/Enderman/Warden hallucination sounds). |
-| `65.0%` – `79.9%` | **Heavily Drunk** | Orange (`#F2994A`) | **Tipsy III**, **Slowness II**, **Mining Fatigue I**, occasional brief **Nausea** (`70%+`) & **Darkness**, random **hotbar slot slips** (`±1` slot on client), and **15% butterfingers** item drops during random actions (skips key tools like Breathalyzer, Ledger, Totem, Liver Charm). |
-| `80.0%` – `94.9%` | **Poisoning** | Crimson (`#EB5757`) | **Alcohol Poisoning I** (`1.0 HP` magic damage every 40 ticks) or **Alcohol Poisoning II** (`85%+`, lethal past `1.0 HP`), pulsing crimson vignette, heartbeat thump every 2s. |
-| `95.0%` – `100.0%` | **Blackout Risk** | Crimson (`#EB5757`) | Crossing `95%+` outside *The Fermentia* triggers a **Blackout Rift**, inflicting Darkness (5s) and warping you directly into *The Fermentia*. |
+| `1.0%` – `24.9%` | **Buzzed** | Green (`#7CE06E`) | Drink buffs active; minimal penalties. |
+| `25.0%` – `49.9%` | **Tipsy** | Gold (`#F2C94C`) | **Tipsy I**, smooth playable sinusoidal camera sway (up to `~5°` roll / `~1.5°` pitch); warm edge vignette. |
+| `50.0%` – `64.9%` | **Drunk** | Orange (`#F2994A`) | **Tipsy II**, **Slowness I**, gentle dizzy look drift, chat slurring, `+25%` fall damage, passive `+0.18%/s` strain, `+0.18` exhaustion/s, Hangover trigger (`>= 50%` peak), plus **random drunk actions** (30%–65% chance/s: violent stumble lunge, involuntary hop, air-punch swing `*hic*`, loud burp + bubbles, or phantom Creeper/Enderman/Warden sounds). |
+| `65.0%` – `79.9%` | **Heavily Drunk** | Orange (`#F2994A`) | **Tipsy III**, **Slowness II**, **Mining Fatigue I**, occasional brief **Nausea** (`70%+`), random **Darkness**, random **hotbar slot slips** (`±1` slot on client), `+0.35` exhaustion/s, and **15% butterfingers** item drops (skips key tools like Breathalyzer, Ledger, Totem, Liver Charm). |
+| `80.0%` – `94.9%` | **Poisoning** | Crimson (`#EB5757`) | **Alcohol Poisoning I** (`1.0 HP` magic damage every 40 ticks, stops at `1.0 HP`) or **Alcohol Poisoning II** (`90%+`, lethal past `1.0 HP`), pulsing crimson vignette, heartbeat thump every 2s. |
+| `95.0%` – `100.0%` | **Blackout Risk** | Crimson (`#EB5757`) | Crossing `95%+` outside *The Fermentia* triggers a **Blackout Rift**, inflicting Darkness (5s) and sealing you inside *The Fermentia* until defeating **The Cask Warden**. |
 
 - **Natural BAC Decay:** `0.25%/s` (`bacDecayPerSecond`), doubled (`2x`) while sleeping, tripled (`3x`) while **Detoxifying** (`ModEffects.DETOX`) is active.
 
 ### 2.2 Permanent Chronic Liver Strain (`0.0%` – `100.0%`) & Max Heart Loss
 
-Liver Strain builds whenever you drink (scaling heavily via `1 + BAC / 55`, bingeing `3+` drinks, lingering above `55%` BAC at `+0.18%/s`, or drinking high-strain spirits like Vodka, Absinthe, Gut-Rot, or Voidshine).
+Liver Strain builds whenever you drink (scaling heavily via `1 + BAC / 55`, bingeing `3+` drinks, lingering at or above `50%` BAC at `+0.18%/s`, or drinking high-strain spirits like Vodka, Absinthe, Tequila, Astral Ambrosia, Gut-Rot, or Voidshine).
 
 - **Permanent by Default (`permanentHeartLoss: true`):** Once Liver Strain locks maximum hearts (`Cirrhosis`), those lost hearts **do not decay naturally while sober** (`strainDecayPerSecondWhenSober: 0.0`), **are not healed by Detox Tea, Charcoal Tonic, Sobriety Totem, or Detox Springs** (which instead purge acute BAC/Hangover/Poisoning to prevent *further* permanent damage), **persist 100% across death/respawn**, and cannot be removed with Milk Buckets. **To reverse permanent heart loss:** defeat **The Cask Warden** for a **Cask Warden's Heart** and craft an **Elixir of Renewal**, or restore players via `/alcohol reset` / set `"permanentHeartLoss": false`.
 - **Safety Clamp:** Maximum health reduction is clamped so total max health never drops below `minMaxHealth` (default `6.0 HP` / **3 hearts**).
@@ -95,39 +95,47 @@ Liver Strain builds whenever you drink (scaling heavily via `1 + BAC / 55`, bing
 
 All bottled drinks stack to `16`, use 26.3's `Consumable` drink animation (`1.6s`), return an empty `minecraft:glass_bottle` in survival, and carry a `DrinkQuality` component.
 
-### 3.1 Tier 1 — Fermented Brews
+### 3.1 Tier 1 — Fermented Brews (Fermentation Barrel or Early-Game Craft)
 
 | Drink | ID | BAC | Strain Factor | Buffs (at Fresh) | Drawbacks / Special Mechanics |
 |---|---|---|---|---|---|
 | **Stout Ale** | `stout_ale` | `+12%` | `0.85x` | Resistance I (45s), Absorption I (45s) | Heavy sluggishness when Tipsy+ |
 | **Spiced Mead** | `spiced_mead` | `+15%` | `0.90x` | Regeneration I (30s), Haste I (50s) | Extra hunger drain while intoxicated |
-| **Red Wine** | `red_wine` | `+18%` | `1.10x` | Luck II (75s), Hero of the Village I (60s) | `+3.0` bonus strain per drink when binged (`binge >= 2`) |
-| **Hard Cider** | `hard_cider` | `+14%` | `0.85x` | Speed I (50s), Jump Boost I (50s) | `+25%` fall damage while Drunk (`55%+` BAC) |
+| **Red Wine** | `red_wine` | `+18%` | `1.10x` | Luck II (75s), Hero of the Village I (60s) | `+3.5` bonus strain per drink when binged (`binge >= 2`) |
+| **Hard Cider** | `hard_cider` | `+14%` | `0.85x` | Speed I (50s), Jump Boost I (50s) | `+25%` fall damage while Drunk (`50%+` BAC) |
+| **Dwarven Porter** | `dwarven_porter` | `+16%` | `0.95x` | Haste II (45s), Night Vision (60s) | Sluggishness when Drunk+; brewed from Beetroot or Brown Mushrooms |
+| **Golden Sake** | `golden_sake` | `+17%` | `0.90x` | Speed I (60s), Absorption II (45s), Regeneration I (25s) | Clean warrior spirit; brewed from Sugar Cane or Bamboo |
 
-### 3.2 Tier 2 — Distilled Spirits
+### 3.2 Tier 2 — Distilled Spirits (Copper Still Required)
 
-| Drink | ID | BAC | Strain Factor | Buffs (at Fresh) | Drawbacks / Special Mechanics |
+| Drink | ID | BAC | Strain Factor | Buffs | Drawbacks / Special Mechanics |
 |---|---|---|---|---|---|
-| **Bourbon Whiskey** | `bourbon_whiskey` | `+30%` | `1.35x` | Strength II (55s), **Liquid Courage** (55s) | **Staggered Damage:** Delays `35%` of incoming non-invuln-bypassing damage into a bleeding pool that ticks down over several seconds; harsh hangover |
+| **Bourbon Whiskey** | `bourbon_whiskey` | `+30%` | `1.35x` | Strength II (55s), **Liquid Courage** (55s) | **Staggered Damage:** Delays `35%` of incoming non-invuln-bypassing damage into a bleeding pool; harsh hangover |
 | **Frostbite Vodka** | `frostbite_vodka` | `+32%` | `1.45x` | Haste II (60s), Resistance I (40s) | Immediate **Hunger II** (25s) + `4.0` food exhaustion; steep Liver Strain |
-| **Spiced Rum** | `spiced_rum` | `+26%` | `1.25x` | Water Breathing (90s), Dolphin's Grace (60s), Luck I (60s) | Clumsy stumbles on dry land at `55%+` BAC |
-| **Absinthe** | `absinthe` | `+38%` | `1.65x` | Night Vision (75s), Speed II (45s) | **Entity Sense:** Grants Glowing (8s) to all living mobs within 18 blocks, plays eerie Enderman stare audio, triggers emerald vignette at `35%+` BAC, high poisoning risk |
+| **Spiced Rum** | `spiced_rum` | `+26%` | `1.25x` | Water Breathing (90s), Dolphin's Grace (60s), Luck I (60s) | Clumsy stumbles on dry land at `50%+` BAC |
+| **Absinthe** | `absinthe` | `+38%` | `1.65x` | Night Vision (75s), Speed II (45s) | **Entity Sense:** Grants Glowing (8s) to all living mobs within 18 blocks, Enderman stare audio, emerald vignette at `35%+` BAC |
+| **Firebrand Brandy** | `firebrand_brandy` | `+31%` | `1.35x` | Fire Resistance (120s), Strength II (45s), Absorption II (45s) | **Blazing Aura:** Ignites nearby mobs within 4.5 blocks for 4s, but leaves drinker **Ethanol-Soaked** (6s) |
+| **Phantom Gin** | `phantom_gin` | `+29%` | `1.30x` | Invisibility (55s), Speed II (55s), Jump Boost II (55s) | **Phantom Chill:** Grants Slow Falling (15s), phantom swoop sound, and `-2.5` food exhaustion |
+| **Sunfire Tequila** | `sunfire_tequila` | `+34%` | `1.40x` | Strength II (50s), Speed II (50s), Haste II (50s) | **Desert Heat:** Forward burst leap, applies Glowing (12s) and Hunger (20s) |
 
-### 3.3 Mixed Cocktails (Cocktail Shaker — Output at `Aged` Quality)
+### 3.3 Mixed Cocktails (Cocktail Shaker Required — Output at `Aged` Quality)
 
 | Cocktail | ID | BAC | Strain Factor | Buffs (at Fresh base) | How to Mix / Notes |
 |---|---|---|---|---|---|
 | **Molten Mule** | `molten_mule` | `+30%` | `1.30x` | Fire Resistance (90s), Strength II (50s) | Bourbon + Rum, OR any 2 different drinks + **Blaze Powder** |
+| **Kraken's Depth** | `krakens_depth` | `+28%` | `1.20x` | Conduit Power (90s), Dolphin's Grace (90s), Resistance I (60s) | Rum + Vodka/Gin, OR any 2 different drinks + **Prismarine Shard** (clumsy on dry land) |
+| **Valkyrie's Kiss** | `valkyries_kiss` | `+26%` | `1.15x` | Jump Boost III (60s), Slow Falling (75s), Speed II (60s), Regen I (30s) | Golden Sake + Mead, Phantom Gin + Cider, OR any 2 different drinks + **Feather** |
 | **Amber Sunrise** | `amber_sunrise` | `+24%` | `1.05x` | Regeneration II (25s), Speed II (55s), Absorption II (55s) | Mead + Cider, Stout + Cider, OR any 2 different drinks + **Honey Bottle / Glow Berries / Sweet Berries** |
 | **Velvet Fang** | `velvet_fang` | `+34%` | `1.45x` | Night Vision (90s), Strength II (45s), Speed II (45s) | Red Wine + Absinthe, OR Red Wine + Frostbite Vodka (includes 18-block Entity Sense) |
-| **Gut-Rot** | `gut_rot` | `+42%` | `2.20x` | *None* | Mixing 2 identical drinks or an incompatible un-garnished pair; inflicts **Nausea II** (15s), **Hunger II** (15s), and `+8.0` extra Liver Strain |
+| **Gut-Rot** | `gut_rot` | `+42%` | `2.20x` | *None* | Mixing 2 identical drinks or an incompatible un-garnished pair; inflicts **Nausea II** (15s), **Hunger II** (15s), and `+9.0` extra Liver Strain |
 
-### 3.4 Tier 3 — Planar Spirits & Boss Trophy
+### 3.4 Tier 3 — Planar Spirits & Boss Trophy (Machines Required)
 
 | Drink | ID | BAC | Strain Factor | Buffs | Drawbacks / Special Mechanics |
 |---|---|---|---|---|---|
-| **Nectar of the Vat** | `nectar_of_the_vat` | `+28%` | `1.10x` | Resistance II (65s), Fire Resistance (90s), Slow Falling (45s) | Requires **Planar Yeast** (from *Ferment Slimes* in *The Fermentia*) |
-| **190-Proof Voidshine** | `voidshine` | `+55%` | `2.00x` | Strength III (30s), Haste III (30s), Speed II (30s) | Immediate `+15%` Liver Strain, guarantees at least 60s Hangover, Darkness (5s), and triggers a **Blackout Rift** into *The Fermentia* |
+| **Nectar of the Vat** | `nectar_of_the_vat` | `+28%` | `1.10x` | Resistance II (65s), Fire Resistance (90s), Slow Falling (45s) | Fermented from **Planar Yeast** in a Fermentation Barrel |
+| **190-Proof Voidshine** | `voidshine` | `+55%` | `2.00x` | Strength III (30s), Haste III (30s), Speed II (30s) | Distilled from **Ether-Yeast Crystal** in a Copper Still; `+16%` Liver Strain, 60s Hangover, Darkness (5s), **Blackout Rift** trap |
+| **Astral Ambrosia** | `astral_ambrosia` | `+40%` | `1.55x` | Resistance II (90s), Regen II (35s), Absorption III (90s), Luck III (120s), Night Vision (120s) | Distilled from **Nectar of the Vat** in a Copper Still; grants Slow Falling (45s) + amethyst chime burst |
 | **The Eternal Tankard** | `eternal_tankard` | `+10%` | *N/A* | Resistance I (40s), Regeneration I (20s) | Boss trophy dropped by *The Cask Warden*; never consumed, `30s` cooldown |
 
 ---
@@ -159,7 +167,7 @@ Stored via `spirits_and_stills:drink_quality` (`DataComponentType<DrinkQuality>`
 3. Right-click to collect *Crushed Barley Mash*, *Crushed Grape Must*, or *Crushed Apple Must*—inserting these into a Fermentation Barrel starts fermentation at **50% progress**!
 
 ### 5.3 Fermentation Barrel (`fermentation_barrel`)
-- **Ferment New Drinks:** Right-click with `barley` / `barley_mash` / `wheat` → *Stout Ale*; `hops` / `honey_bottle` → *Spiced Mead*; `wine_grapes` / `grape_must` / `sweet_berries` → *Red Wine*; `apple` / `apple_must` → *Hard Cider*; `planar_yeast` → *Nectar of the Vat*.
+- **Ferment New Drinks:** Right-click with `barley` / `barley_mash` / `wheat` → *Stout Ale*; `hops` / `honey_bottle` → *Spiced Mead*; `wine_grapes` / `grape_must` / `sweet_berries` → *Red Wine*; `apple` / `apple_must` → *Hard Cider*; `beetroot` / `brown_mushroom` → *Dwarven Porter*; `sugar_cane` / `bamboo` → *Golden Sake*; `planar_yeast` → *Nectar of the Vat*.
 - **Age Existing Bottles:** Right-click with any bottled alcohol below *Cellar Reserve* to continue aging it to higher tiers (no extra Glass Bottle needed on collection).
 - **Cellar Bonus:** Any solid block above the barrel (`!level.canSeeSky(pos.above())`) doubles aging speed (`2x`) and unlocks **Cellar Reserve**.
 - **Visuals:** Bubble particles while fermenting, green/gold sparkles when *Vintage* or *Cellar Reserve* is reached. Right-click with a **Glass Bottle** (or Sneak + Click) to bottle early, or wait for maximum quality.
@@ -167,16 +175,20 @@ Stored via `spirits_and_stills:drink_quality` (`DataComponentType<DrinkQuality>`
 ### 5.4 Copper Still (`copper_still`)
 - **Fuel:** Feed `coal` / `charcoal` (`30s` heat) or `pure_ethanol` (`60s` heat).
 - **Lit State:** Block updates to `lit=true` (emitting light level `13` and campfire smoke particles) while actively distilling.
-- **Distillation (`15s` per batch):**
+- **Distillation (`15s` per batch — only source of Tier 2 & distilled Tier 3 spirits):**
   - `stout_ale` → **Bourbon Whiskey**
   - `hard_cider` → **Frostbite Vodka**
   - `spiced_mead` → **Spiced Rum**
   - `red_wine` → **Absinthe**
+  - `dwarven_porter` → **Firebrand Brandy**
+  - `golden_sake` → **Phantom Gin**
+  - `minecraft:cactus` → **Sunfire Tequila**
   - `barley` or `minecraft:sugar` → **Pure Ethanol** (`pure_ethanol`)
+  - `nectar_of_the_vat` → **Astral Ambrosia**
   - `ether_yeast_crystal` → **190-Proof Voidshine** (`voidshine`)
 
 ### 5.5 Cocktail Shaker (`cocktail_shaker`)
-- Insert **2 alcoholic drinks**, optionally add a garnish (**Blaze Powder**, **Honey Bottle**, **Glow Berries**, or **Sweet Berries**), and click empty-handed to shake and receive an **Aged** cocktail!
+- Insert **2 alcoholic drinks**, optionally add a garnish (**Blaze Powder** → *Molten Mule*, **Prismarine Shard** → *Kraken's Depth*, **Feather** → *Valkyrie's Kiss*, **Honey Bottle / Glow Berries / Sweet Berries** → *Amber Sunrise*), and click empty-handed to shake and receive an **Aged** cocktail!
 
 ### 5.6 Bottle Rack (`bottle_rack`) & Cheers
 - **Bottle Rack:** Stores up to **4** alcoholic bottles with their exact `DrinkQuality` preserved (`facing` + `bottles=0..4` blockstates).
@@ -212,11 +224,11 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
 
 | Effect | ID | Category | Icon | Behavior |
 |---|---|---|---|---|
-| **Tipsy** | `tipsy` | Neutral | Mug | Intoxication indicator (`I` at 25%+, `II` at 55%+, `III` at 80%+). |
+| **Tipsy** | `tipsy` | Neutral | Mug | Intoxication indicator (`I` at `25%+`, `II` at `50%+`, `III` at `65%+` BAC). |
 | **Hangover** | `hangover` | Harmful | Dizzy Face | `-25%` mining speed, `-15%` attack damage, sunlight Blindness/Slowness outdoors. |
 | **Alcohol Poisoning** | `alcohol_poisoning` | Harmful | Crimson Drop | `1.0 HP` magic damage every 40 ticks; lethal past 1 HP at `90%+` BAC (`amp 1`). |
 | **Liver Strain** | `cirrhosis` | Harmful | Pale Heart | Synced indicator when Liver Strain `>= 25%` (`amp 1` at `75%+`); Milk Buckets cannot remove the heart penalty. |
-| **Detoxifying** | `detox` | Beneficial | Mint Leaf | Triples (`3x`) natural BAC and Liver Strain recovery speed. |
+| **Detoxifying** | `detox` | Beneficial | Mint Leaf | Triples (`3x`) acute BAC clearance rate (also triples natural Liver Strain recovery only when `permanentHeartLoss: false`; does not reverse permanent heart loss). |
 | **Liquid Courage** | `liquid_courage` | Beneficial | Amber Sword | Delays `35%` of incoming combat damage into the staggered damage pool. |
 | **Full Stomach** | `full_stomach` | Beneficial | Pretzel/Bowl | Reduces BAC gain and Liver Strain gain from drinks by `35%`. |
 | **Good Company** | `good_company` | Beneficial | Clinking Mugs | Cuts Liver Strain gain from drinks by `50%` (from multiplayer Cheers). |
@@ -249,7 +261,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
 | **Amber Sea** | `amber_sea` | `amber_turf` | *Amber Oak* trees (`amber_oak_log` / `amber_oak_leaves`), Ether-Yeast Ore | Wide oceans of Liquid Alcohol; wading raises BAC & soaks you in ethanol |
 | **Crimson Vineyard** | `crimson_vineyard` | `vineyard_soil` | *Crimson Vine* trees (`crimson_vine_log` / `crimson_vine_leaves`), Sweet Berry patches, *Cask Altars* | Rich crimson foliage & boss summoning altars |
 | **Distillery Spires** | `distillery_spires` | `copper_basalt` | Volatile *Alcohol Vapor* vents, *Cask Altars*, rich Ether-Yeast Ore | Touching **Alcohol Vapor** raises BAC; hitting it with Fire, Flint & Steel, or Ethanol Igniter detonates a `2.2`-power explosion |
-| **Hangover Badlands** | `hangover_badlands` | `chalk_salt` | *Detox Springs* (`detox_spring_block`), Ether-Yeast Ore | Standing in the biome without **Detox** drains hunger (`0.25/s`); standing on a **Detox Spring** heals `-1.5%/s` Liver Strain, `-3%/s` BAC, and grants **Detox** (10s) |
+| **Hangover Badlands** | `hangover_badlands` | `chalk_salt` | *Detox Springs* (`detox_spring_block`), Ether-Yeast Ore | Standing in the biome without **Detox** drains hunger (`0.25/s`); standing on a **Detox Spring** clears `-3%/s` acute BAC and grants **Detox** (10s) to halt new strain (under default `permanentHeartLoss: true`, it does **not** reverse permanently lost hearts; when `false`, it also heals `-1.5%/s` Liver Strain) |
 
 - **Underground Stone & Ore:** Terrain stone is **Fermented Stone** (`fermented_stone`); mining glowing **Ether-Yeast Ore** (`ether_yeast_ore`, light 9) drops **Ether-Yeast Crystals** (`ether_yeast_crystal`).
 
@@ -289,10 +301,10 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
 - **Breathalyzer-Gated HUD Side Panel** ([AlcoholHudOverlay.java](src/client/java/com/spiritsandstills/client/AlcoholHudOverlay.java)):
   - Anchored immediately right of the vanilla hotbar (falls back to top-left on narrow GUI scales).
   - **Stays hidden by default** to avoid distracting clutter—only appears while **holding the Copper Breathalyzer** in either hand (or permanently if `alwaysShowHud: true`).
-  - Shows **Alcohol % + Stage** with threshold ticks (`25 / 55 / 80 / 95%`), plain-English effect summary, **Liver Strain % + PERMANENT Max HP loss** with threshold ticks (`25 / 50 / 75 / 90%`), active conditions (*Hangover*, *Delayed Dmg*, *Detox*, *Tolerance*), and a **Next Sip** BAC preview when holding a drink in the other hand.
+  - Shows **Alcohol % + Stage** with threshold ticks (`25 / 50 / 80 / 95%`), plain-English effect summary, **Liver Strain % + PERMANENT Max HP loss** with threshold ticks (`25 / 50 / 75 / 90%`), active conditions (*Hangover*, *Delayed Dmg*, *Detox*, *Tolerance*), and a **Next Sip** BAC preview when holding a drink in the other hand.
 - **Health Bar Badge:** Displays a minimal red `-N♥` badge immediately left of the vanilla health bar whenever max hearts are locked.
 - **Screen Vignette, Camera Sway & Client Chaos:** Peripheral amber/crimson/emerald (Absinthe) vignette strips at `25%+` BAC, smooth sinusoidal roll/pitch sway (`25%+`, up to `~5°` roll) in [GameRendererMixin.java](src/client/java/com/spiritsandstills/client/mixin/GameRendererMixin.java), and gentle dizzy look drift (`50%+` BAC) + random hotbar slot slips (`65%+` BAC) in [DrunkChaosClientHandler.java](src/client/java/com/spiritsandstills/client/DrunkChaosClientHandler.java).
-- **Audio & Chat:** Heartbeat thump every 2s at `80%+` BAC; playful chat slurring (`s` → `sh`, occasional `*hic*`) at `55%+` BAC.
+- **Audio & Chat:** Heartbeat thump every 2s at `80%+` BAC; playful chat slurring (`s` → `sh` at `50%+`, occasional `*hic*` at `70%+` BAC).
 - **Accessibility:** Setting `"reducedMotion": true` disables camera sway, dizzy look drift, and keeps vignette opacity static.
 
 ---
@@ -309,7 +321,9 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
       - `planar_proof` (*190-Proof Madness*, Challenge) — Obtain 190-Proof Voidshine.
       - `cask_warden_slain` (*Last Call*, Challenge) — Defeat The Cask Warden.
 
-### 11.2 Complete Crafting Recipes (30 Total)
+### 11.2 Complete Crafting Recipes (24 Total)
+
+*(Tier 2 & Tier 3 spirits, aged drinks, and cocktails must be produced via **Fermentation Barrels**, **Copper Stills**, and **Cocktail Shakers**—only the 4 base Tier 1 Fresh brews have crafting-table entry recipes.)*
 
 | Output | Ingredients / Pattern |
 |---|---|
@@ -337,12 +351,8 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
 | **Spiced Mead** | Shapeless: `Honey Bottle` + `Sugar` + `Glow Berries` |
 | **Red Wine** | Shapeless: `Glass Bottle` + `2x Sweet Berries` + `Sugar` |
 | **Hard Cider** | Shapeless: `Glass Bottle` + `2x Apple` + `Sugar` |
-| **Bourbon Whiskey** | Shapeless: `Stout Ale` + `Wheat` + `Gold Nugget` + `Charcoal` |
-| **Frostbite Vodka** | Shapeless: `Hard Cider` + `Sugar` + `Amethyst Shard` |
-| **Spiced Rum** | Shapeless: `Spiced Mead` + `Dried Kelp` + `Sugar` |
-| **Absinthe** | Shapeless: `Red Wine` + `Fermented Spider Eye` + `Glow Berries` |
-| **Nectar of the Vat** | Shapeless: `Glass Bottle` + `Planar Yeast` + `Distilled Essence` |
-| **190-Proof Voidshine** | Shapeless: `Pure Ethanol` + `Ether-Yeast Crystal` + `Distilled Essence` |
+
+*(Distilled Tier 2 spirits, planar Tier 3 spirits, and mixed cocktails are crafted exclusively through the **Copper Still**, **Fermentation Barrel**, and **Cocktail Shaker**.)*
 
 ### 11.3 Commands
 

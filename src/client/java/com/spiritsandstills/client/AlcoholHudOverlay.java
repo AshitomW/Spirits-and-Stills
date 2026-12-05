@@ -2,6 +2,7 @@ package com.spiritsandstills.client;
 
 import com.spiritsandstills.SpiritsAndStillsMod;
 import com.spiritsandstills.alcohol.AlcoholProfile;
+import com.spiritsandstills.alcohol.AlcoholThresholds;
 import com.spiritsandstills.alcohol.PlayerAlcoholData;
 import com.spiritsandstills.config.ModConfig;
 import com.spiritsandstills.item.AlcoholDrinkItem;
@@ -58,7 +59,7 @@ public final class AlcoholHudOverlay {
 		int screenH = graphics.guiHeight();
 		int lostHearts = (int) Math.round(-data.getMaxHealthPenalty() / 2.0);
 
-		if (data.bac() >= 25.0f) {
+		if (data.bac() >= AlcoholThresholds.BAC_TIPSY) {
 			renderBacVignette(graphics, player, data.bac(), screenW, screenH);
 		}
 
@@ -84,7 +85,10 @@ public final class AlcoholHudOverlay {
 			));
 		}
 		if (hasDetox) {
-			extraLines.add(new StatusLine("Detox Active: 3x recovery speed", 0xFF4CD995));
+			String detoxMsg = ModConfig.get().permanentHeartLoss
+					? "Detox Active: 3x faster BAC clearance"
+					: "Detox Active: 3x BAC & strain recovery";
+			extraLines.add(new StatusLine(detoxMsg, 0xFF4CD995));
 		}
 		if (data.bingeCounter() >= 3) {
 			extraLines.add(new StatusLine("Tolerance x" + data.bingeCounter() + ": Drink buffs weaker", 0xFFE69138));
@@ -111,7 +115,7 @@ public final class AlcoholHudOverlay {
 		}
 
 		PlayerAlcoholData.Stage stage = data.getIntoxicationStage();
-		int borderColor = data.bac() >= 1.0f ? stage.argbColor() : 0xFF555B66;
+		int borderColor = data.bac() >= AlcoholThresholds.BAC_BUZZED ? stage.argbColor() : 0xFF555B66;
 
 		graphics.fill(x - 1, y - 1, x + PANEL_WIDTH + 1, y + panelHeight + 1, borderColor);
 		graphics.fill(x, y, x + PANEL_WIDTH, y + panelHeight, 0xCC101218);
@@ -125,7 +129,10 @@ public final class AlcoholHudOverlay {
 		graphics.text(font, bacRight, cx + BAR_WIDTH - font.width(bacRight), cy, stage.argbColor(), true);
 		cy += 10;
 
-		drawSegmentedBar(graphics, cx, cy, BAR_WIDTH, 5, data.bac(), stage.argbColor(), 25.0f, 55.0f, 80.0f, 95.0f);
+		drawSegmentedBar(
+				graphics, cx, cy, BAR_WIDTH, 5, data.bac(), stage.argbColor(),
+				AlcoholThresholds.BAC_TIPSY, AlcoholThresholds.BAC_DRUNK, AlcoholThresholds.BAC_POISONING, AlcoholThresholds.BAC_BLACKOUT_RIFT
+		);
 		cy += 7;
 
 		graphics.text(font, explainBac(data.bac()), cx, cy, 0xFFD0D5DD, true);
@@ -137,14 +144,17 @@ public final class AlcoholHudOverlay {
 		String strainLeft = String.format("Liver Strain: %.0f%%", data.liverStrain());
 		String strainRight = lostHearts > 0 ? ("-" + lostHearts + (lostHearts == 1 ? " Heart" : " Hearts")) : "Safe";
 		int strainColor = lostHearts > 0
-				? (data.liverStrain() >= 75.0f ? 0xFFEB5757 : 0xFFF2994A)
+				? (data.liverStrain() >= AlcoholThresholds.STRAIN_TIER_3 ? 0xFFEB5757 : 0xFFF2994A)
 				: 0xFF7CE06E;
 
 		graphics.text(font, strainLeft, cx, cy, 0xFFE2E8F0, true);
 		graphics.text(font, strainRight, cx + BAR_WIDTH - font.width(strainRight), cy, strainColor, true);
 		cy += 10;
 
-		drawSegmentedBar(graphics, cx, cy, BAR_WIDTH, 5, data.liverStrain(), strainColor, 25.0f, 50.0f, 75.0f, 90.0f);
+		drawSegmentedBar(
+				graphics, cx, cy, BAR_WIDTH, 5, data.liverStrain(), strainColor,
+				AlcoholThresholds.STRAIN_TIER_1, AlcoholThresholds.STRAIN_TIER_2, AlcoholThresholds.STRAIN_TIER_3, AlcoholThresholds.STRAIN_TIER_4
+		);
 		cy += 7;
 
 		String strainNote = lostHearts > 0
@@ -168,13 +178,13 @@ public final class AlcoholHudOverlay {
 	private static void renderBacVignette(
 			GuiGraphicsExtractor graphics, LocalPlayer player, float bac, int screenW, int screenH
 	) {
-		float intensity = Math.min(1.0f, (bac - 25.0f) / 75.0f);
+		float intensity = Math.min(1.0f, (bac - AlcoholThresholds.BAC_TIPSY) / (100.0f - AlcoholThresholds.BAC_TIPSY));
 		float pulse = ModConfig.get().reducedMotion
 				? 1.0f
 				: (0.78f + 0.22f * (float) Math.sin(player.tickCount * 0.12));
 		int alpha = Math.max(12, Math.min(72, Math.round((18 + 48 * intensity) * pulse)));
 		int rgb;
-		if (bac >= 80.0f) {
+		if (bac >= AlcoholThresholds.BAC_POISONING) {
 			rgb = 0xAA1818;
 		} else if (player.hasEffect(MobEffects.NIGHT_VISION) && bac >= 35.0f) {
 			rgb = 0x38CC6E;
@@ -225,11 +235,11 @@ public final class AlcoholHudOverlay {
 	}
 
 	private static String explainBac(float bac) {
-		if (bac >= 95.0f) return "BLACKOUT RISK! Use Charcoal/Detox";
-		if (bac >= 80.0f) return "Poison dmg! Blackout at 95%";
-		if (bac >= 55.0f) return "Stumbles · +25% Fall Dmg";
-		if (bac >= 25.0f) return "Mild sway · Buffs active";
-		if (bac >= 1.0f) return "Drink buffs active";
+		if (bac >= AlcoholThresholds.BAC_BLACKOUT_RIFT) return "BLACKOUT RISK! Use Charcoal/Detox";
+		if (bac >= AlcoholThresholds.BAC_POISONING) return "Poison dmg! Blackout at 95%";
+		if (bac >= AlcoholThresholds.BAC_DRUNK) return "Stumbles · +25% Fall Dmg";
+		if (bac >= AlcoholThresholds.BAC_TIPSY) return "Smooth sway · Buffs active";
+		if (bac >= AlcoholThresholds.BAC_BUZZED) return "Drink buffs active";
 		return "Clear-headed";
 	}
 

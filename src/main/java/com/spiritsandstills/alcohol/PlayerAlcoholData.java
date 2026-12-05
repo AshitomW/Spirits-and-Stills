@@ -71,18 +71,18 @@ public record PlayerAlcoholData(
 	}
 
 	public static Stage stageForBac(float bacValue) {
-		if (bacValue >= 80.0f) return Stage.POISONED;
-		if (bacValue >= 55.0f) return Stage.DRUNK;
-		if (bacValue >= 25.0f) return Stage.TIPSY;
-		if (bacValue >= 1.0f) return Stage.BUZZED;
+		if (bacValue >= AlcoholThresholds.BAC_POISONING) return Stage.POISONED;
+		if (bacValue >= AlcoholThresholds.BAC_DRUNK) return Stage.DRUNK;
+		if (bacValue >= AlcoholThresholds.BAC_TIPSY) return Stage.TIPSY;
+		if (bacValue >= AlcoholThresholds.BAC_BUZZED) return Stage.BUZZED;
 		return Stage.SOBER;
 	}
 
 	public double getMaxHealthPenalty() {
-		if (liverStrain >= 90.0f) return -10.0;
-		if (liverStrain >= 75.0f) return -6.0;
-		if (liverStrain >= 50.0f) return -4.0;
-		if (liverStrain >= 25.0f) return -2.0;
+		if (liverStrain >= AlcoholThresholds.STRAIN_TIER_4) return -10.0;
+		if (liverStrain >= AlcoholThresholds.STRAIN_TIER_3) return -6.0;
+		if (liverStrain >= AlcoholThresholds.STRAIN_TIER_2) return -4.0;
+		if (liverStrain >= AlcoholThresholds.STRAIN_TIER_1) return -2.0;
 		return 0.0;
 	}
 
