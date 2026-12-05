@@ -41,7 +41,7 @@ It pairs tactile multi-stage brewing and tavern gameplay with real physiological
 
 1. Install **Fabric Loader** (`0.20.1+`) for **Minecraft 26.3** using Java 25.
 2. Download **Fabric API** (`0.169.0+26.3`).
-3. Drop `spirits_and_stills-0.2.0.jar` and Fabric API into your `.minecraft/mods/` folder.
+3. Drop `spirits_and_stills-0.2.1.jar` and Fabric API into your `.minecraft/mods/` folder.
 
 ---
 
@@ -51,7 +51,7 @@ It pairs tactile multi-stage brewing and tavern gameplay with real physiological
 # Optional if Java 25 is not your default JDK:
 export JAVA_HOME=/path/to/jdk-25
 
-# Build the mod jar (outputs build/libs/spirits_and_stills-0.2.0.jar)
+# Build the mod jar (outputs build/libs/spirits_and_stills-0.2.1.jar)
 ./gradlew build
 
 # Launch Minecraft 26.3 dev client

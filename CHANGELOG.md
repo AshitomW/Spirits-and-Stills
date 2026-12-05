@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [v0.2.1] - 2026-12-05
+
+### Maintenance
+- Create LICENSE (`67934b1`)
+
 ## [v0.2.0] - 2026-12-05
 
 ### Added & Improved
