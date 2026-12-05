@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:oak_planks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "P P",
+    "P P",
+    "III"
+  ],
+  "result": {
+    "id": "spirits_and_stills:crushing_tub"
+  }
+}

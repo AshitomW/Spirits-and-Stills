@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          },
+          "name": "spirits_and_stills:planar_yeast"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "spirits_and_stills:entities/ferment_slime"
+}

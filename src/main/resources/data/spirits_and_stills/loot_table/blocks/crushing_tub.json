@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spirits_and_stills:crushing_tub"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "spirits_and_stills:blocks/crushing_tub"
+}

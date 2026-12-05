@@ -1,0 +1,60 @@
+{
+  "type": "spirits_and_stills:fermentia",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "spirits_and_stills:fermentia",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "spirits_and_stills:amber_sea",
+          "parameters": {
+            "continentalness": -0.35,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": 0.4,
+            "offset": 0.0,
+            "temperature": 0.2,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "spirits_and_stills:crimson_vineyard",
+          "parameters": {
+            "continentalness": 0.25,
+            "depth": 0.0,
+            "erosion": 0.2,
+            "humidity": 0.35,
+            "offset": 0.0,
+            "temperature": 0.15,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "spirits_and_stills:distillery_spires",
+          "parameters": {
+            "continentalness": 0.35,
+            "depth": 0.0,
+            "erosion": -0.45,
+            "humidity": -0.25,
+            "offset": 0.0,
+            "temperature": 0.45,
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "spirits_and_stills:hangover_badlands",
+          "parameters": {
+            "continentalness": 0.3,
+            "depth": 0.0,
+            "erosion": 0.1,
+            "humidity": -0.55,
+            "offset": 0.0,
+            "temperature": 0.65,
+            "weirdness": 0.0
+          }
+        }
+      ]
+    }
+  }
+}

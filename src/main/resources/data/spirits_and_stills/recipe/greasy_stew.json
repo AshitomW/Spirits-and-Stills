@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:cooked_beef",
+    "minecraft:baked_potato"
+  ],
+  "result": {
+    "id": "spirits_and_stills:greasy_stew"
+  }
+}

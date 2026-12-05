@@ -1,0 +1,32 @@
+{
+  "parent": "spirits_and_stills:enter_fermentia",
+  "criteria": {
+    "voidshine": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spirits_and_stills:voidshine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.planar_proof.desc"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "spirits_and_stills:voidshine"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.planar_proof.title"
+    }
+  },
+  "requirements": [
+    [
+      "voidshine"
+    ]
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "spirits_and_stills:block/crimson_vine_log_top",
+    "side": "spirits_and_stills:block/crimson_vine_log"
+  }
+}

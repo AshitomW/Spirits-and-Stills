@@ -1,0 +1,50 @@
+{
+  "attributes": {
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "spirits_and_stills:ferment_slime",
+              "count": 2,
+              "weight": 80
+            },
+            {
+              "type": "spirits_and_stills:spirit_wraith",
+              "count": 2,
+              "weight": 45
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/fog_color": "#1c1211"
+  },
+  "carvers": "minecraft:cave",
+  "downfall": 0.0,
+  "effects": {
+    "water_color": "#4d2518"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "spirits_and_stills:ether_yeast_ore"
+    ],
+    [],
+    [],
+    [
+      "spirits_and_stills:alcohol_vapor_patch",
+      "spirits_and_stills:cask_altar_patch"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 1.4
+}

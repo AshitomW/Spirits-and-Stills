@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "spirits_and_stills:spiced_mead",
+    "minecraft:dried_kelp",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "spirits_and_stills:spiced_rum"
+  }
+}
+

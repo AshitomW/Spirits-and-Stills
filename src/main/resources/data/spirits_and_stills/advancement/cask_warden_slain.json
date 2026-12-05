@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "boss": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "spirits_and_stills:cask_warden"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.cask_warden_slain.desc"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "spirits_and_stills:eternal_tankard"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.cask_warden_slain.title"
+    }
+  },
+  "parent": "spirits_and_stills:enter_fermentia",
+  "requirements": [
+    [
+      "boss"
+    ]
+  ]
+}

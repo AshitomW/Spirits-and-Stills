@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "spirits_and_stills:greasy_stew"
+  },
+  "max_uses": 8,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 4,
+    "id": "minecraft:emerald"
+  },
+  "xp": 15
+}

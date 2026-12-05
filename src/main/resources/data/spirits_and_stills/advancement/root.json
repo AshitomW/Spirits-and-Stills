@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "barrel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spirits_and_stills:fermentation_barrel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "description": {
+      "translate": "advancement.spirits_and_stills.root.desc"
+    },
+    "icon": {
+      "id": "spirits_and_stills:fermentation_barrel"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.spirits_and_stills.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "barrel"
+    ]
+  ]
+}

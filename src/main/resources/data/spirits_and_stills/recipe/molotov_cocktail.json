@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "spirits_and_stills:pure_ethanol",
+    "minecraft:string",
+    "minecraft:blaze_powder"
+  ],
+  "result": {
+    "id": "spirits_and_stills:molotov_cocktail",
+    "count": 2
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "spirits_and_stills:first_sip",
+  "criteria": {
+    "detox": {
+      "conditions": {
+        "item": {
+          "items": "spirits_and_stills:detox_tea"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.clean_living.desc"
+    },
+    "icon": {
+      "id": "spirits_and_stills:detox_tea"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.clean_living.title"
+    }
+  },
+  "requirements": [
+    [
+      "detox"
+    ]
+  ]
+}

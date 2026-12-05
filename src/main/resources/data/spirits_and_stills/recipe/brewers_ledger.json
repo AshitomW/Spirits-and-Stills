@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:glass_bottle",
+    "minecraft:wheat"
+  ],
+  "result": {
+    "id": "spirits_and_stills:brewers_ledger"
+  }
+}

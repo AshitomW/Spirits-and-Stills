@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "spirits_and_stills:block/amber_oak_log_top",
+    "side": "spirits_and_stills:block/amber_oak_log"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:charcoal",
+    "minecraft:charcoal",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "spirits_and_stills:charcoal_tonic"
+  }
+}
+

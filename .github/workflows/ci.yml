@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Validate & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate JSON, datapacks & assets
+        run: |
+          python3 - <<'PY'
+          import glob
+          import json
+          import os
+          import struct
+
+          json_files = sorted(glob.glob("src/**/*.json", recursive=True))
+          assert json_files, "No JSON files found under src/"
+          for path in json_files:
+              with open(path, "r", encoding="utf-8") as f:
+                  json.load(f)
+
+          with open("src/main/resources/fabric.mod.json", "r", encoding="utf-8") as f:
+              mod_meta = json.load(f)
+          assert mod_meta.get("id") == "spirits_and_stills", f"Unexpected mod id: {mod_meta.get('id')}"
+          assert "minecraft" in mod_meta.get("depends", {}), "Missing minecraft dependency in fabric.mod.json"
+
+          with open("src/main/resources/data/spirits_and_stills/dimension_type/fermentia.json", "r", encoding="utf-8") as f:
+              dim_type = json.load(f)
+          attrs = dim_type.get("attributes", {})
+          assert attrs.get("minecraft:gameplay/water_evaporates") is True, "water_evaporates must be true in fermentia"
+
+          with open("src/main/resources/data/spirits_and_stills/worldgen/noise_settings/fermentia.json", "r", encoding="utf-8") as f:
+              noise = json.load(f)
+          default_fluid = noise.get("default_fluid")
+          fluid_name = default_fluid.get("Name") if isinstance(default_fluid, dict) else default_fluid
+          assert fluid_name == "spirits_and_stills:liquid_alcohol", "fermentia default_fluid must be spirits_and_stills:liquid_alcohol"
+
+          effects = [
+              "tipsy", "hangover", "alcohol_poisoning", "cirrhosis",
+              "detox", "liquid_courage", "full_stomach", "good_company", "ethanol_soaked"
+          ]
+          for eff in effects:
+              tex = f"src/main/resources/assets/spirits_and_stills/textures/mob_effect/{eff}.png"
+              assert os.path.isfile(tex), f"Missing status icon: {tex}"
+              with open(tex, "rb") as f:
+                  header = f.read(24)
+              assert header[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG: {tex}"
+              w, h = struct.unpack("!II", header[16:24])
+              assert (w, h) == (18, 18), f"Expected 18x18 icon for {tex}, got {w}x{h}"
+
+          boss_textures = [
+              "cask_warden.png",
+              "cask_warden_wither.png",
+              "cask_warden_dragon.png",
+              "cask_warden_warden.png",
+          ]
+          for tex_name in boss_textures:
+              tex = f"src/main/resources/assets/spirits_and_stills/textures/entity/{tex_name}"
+              assert os.path.isfile(tex), f"Missing boss texture: {tex}"
+
+          print(f"Validated {len(json_files)} JSON files, {len(effects)} 18x18 status icons, and {len(boss_textures)} boss textures.")
+          PY
+
+      - name: Build with Gradle
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Verify packaged JAR contents
+        run: |
+          VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          JAR="build/libs/spirits_and_stills-${VERSION}.jar"
+          SOURCES_JAR="build/libs/spirits_and_stills-${VERSION}-sources.jar"
+          test -f "$JAR"
+          test -f "$SOURCES_JAR"
+          CONTENTS=$(jar tf "$JAR")
+          for entry in \
+            "fabric.mod.json" \
+            "com/spiritsandstills/SpiritsAndStillsMod.class" \
+            "com/spiritsandstills/client/SpiritsAndStillsClient.class" \
+            "com/spiritsandstills/client/DrunkChaosClientHandler.class" \
+            "com/spiritsandstills/client/renderer/CaskWardenRenderState.class" \
+            "com/spiritsandstills/client/renderer/CaskWardenRenderer.class" \
+            "assets/spirits_and_stills/textures/entity/cask_warden.png" \
+            "assets/spirits_and_stills/textures/entity/cask_warden_wither.png" \
+            "assets/spirits_and_stills/textures/entity/cask_warden_dragon.png" \
+            "assets/spirits_and_stills/textures/entity/cask_warden_warden.png"; do
+            echo "$CONTENTS" | grep -Fx "$entry" > /dev/null || { echo "Missing JAR entry: $entry"; exit 1; }
+          done
+          echo "Verified $JAR and $SOURCES_JAR"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: spirits_and_stills-jars
+          path: build/libs/*.jar
+          retention-days: 14

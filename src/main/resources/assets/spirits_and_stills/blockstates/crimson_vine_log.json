@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "spirits_and_stills:block/crimson_vine_log_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "spirits_and_stills:block/crimson_vine_log"
+    },
+    "axis=z": {
+      "model": "spirits_and_stills:block/crimson_vine_log_horizontal",
+      "x": 90
+    }
+  }
+}

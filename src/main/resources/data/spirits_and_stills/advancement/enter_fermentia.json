@@ -1,0 +1,28 @@
+{
+  "parent": "spirits_and_stills:master_distiller",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "spirits_and_stills:fermentia"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.enter_fermentia.desc"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "spirits_and_stills:ethanol_igniter"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.enter_fermentia.title"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:sugar",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "spirits_and_stills:spiced_mead"
+  }
+}
+

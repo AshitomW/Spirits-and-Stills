@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "E": "minecraft:emerald",
+    "D": "spirits_and_stills:detox_tea",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    " G ",
+    "EDE",
+    " G "
+  ],
+  "result": {
+    "id": "spirits_and_stills:sobriety_totem"
+  }
+}

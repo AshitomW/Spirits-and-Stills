@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "spirits_and_stills:red_wine",
+    "minecraft:fermented_spider_eye",
+    "minecraft:glow_berries"
+  ],
+  "result": {
+    "id": "spirits_and_stills:absinthe"
+  }
+}
+

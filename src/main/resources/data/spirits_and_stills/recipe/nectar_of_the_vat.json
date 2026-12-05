@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "spirits_and_stills:planar_yeast",
+    "spirits_and_stills:distilled_essence"
+  ],
+  "result": {
+    "id": "spirits_and_stills:nectar_of_the_vat"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "spirits_and_stills",
+  "version": "${version}",
+  "name": "Spirits and Stills",
+  "description": "Alcohols, fermentation, chronic overuse heart penalties, and planar spirits for Minecraft 26.3.",
+  "authors": [
+    "Spirits and Stills"
+  ],
+  "license": "MIT",
+  "icon": "assets/spirits_and_stills/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.spiritsandstills.SpiritsAndStillsMod"
+    ],
+    "client": [
+      "com.spiritsandstills.client.SpiritsAndStillsClient"
+    ]
+  },
+  "mixins": [
+    "spirits_and_stills.mixins.json",
+    {
+      "config": "spirits_and_stills.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
+

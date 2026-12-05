@@ -1,0 +1,29 @@
+{
+  "parent": "spirits_and_stills:root",
+  "criteria": {
+    "drink": {
+      "conditions": {
+        "item": {
+          "items": "spirits_and_stills:stout_ale"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.first_sip.desc"
+    },
+    "icon": {
+      "id": "spirits_and_stills:stout_ale"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.first_sip.title"
+    }
+  },
+  "requirements": [
+    [
+      "drink"
+    ]
+  ]
+}

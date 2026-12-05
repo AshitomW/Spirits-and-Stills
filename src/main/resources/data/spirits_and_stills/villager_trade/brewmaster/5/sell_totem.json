@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "spirits_and_stills:sobriety_totem"
+  },
+  "max_uses": 4,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 18,
+    "id": "minecraft:emerald"
+  },
+  "xp": 25
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "spirits_and_stills:root",
+  "criteria": {
+    "still": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spirits_and_stills:copper_still"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.master_distiller.desc"
+    },
+    "icon": {
+      "id": "spirits_and_stills:copper_still"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.master_distiller.title"
+    }
+  },
+  "requirements": [
+    [
+      "still"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "A": "minecraft:amethyst_shard",
+    "G": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    " G ",
+    "CAC",
+    " C "
+  ],
+  "result": {
+    "id": "spirits_and_stills:breathalyzer"
+  }
+}
+

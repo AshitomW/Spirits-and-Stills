@@ -1,0 +1,31 @@
+{
+  "parent": "spirits_and_stills:root",
+  "criteria": {
+    "shaker": {
+      "conditions": {
+        "items": [
+          {
+            "items": "spirits_and_stills:cocktail_shaker"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.spirits_and_stills.mixologist.desc"
+    },
+    "icon": {
+      "id": "spirits_and_stills:cocktail_shaker"
+    },
+    "title": {
+      "translate": "advancement.spirits_and_stills.mixologist.title"
+    }
+  },
+  "requirements": [
+    [
+      "shaker"
+    ]
+  ]
+}

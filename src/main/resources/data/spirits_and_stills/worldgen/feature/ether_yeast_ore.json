@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:ore",
+  "discard_chance_on_air_exposure": 0.0,
+  "size": 7,
+  "targets": [
+    {
+      "state": "spirits_and_stills:ether_yeast_ore",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "spirits_and_stills:fermented_stone"
+      }
+    },
+    {
+      "state": "spirits_and_stills:ether_yeast_ore",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "spirits_and_stills:copper_basalt"
+      }
+    }
+  ]
+}

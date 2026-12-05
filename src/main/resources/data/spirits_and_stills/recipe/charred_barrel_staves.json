@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "L": "minecraft:oak_log",
+    "C": "minecraft:charcoal"
+  },
+  "pattern": [
+    "LCL",
+    "CLC",
+    "LCL"
+  ],
+  "result": {
+    "id": "spirits_and_stills:charred_barrel_staves",
+    "count": 4
+  }
+}

@@ -1,0 +1,65 @@
+# Spirits and Stills
+
+**Spirits and Stills** (`spirits_and_stills`) is a comprehensive brewing, intoxication, tavern roleplay, and dimension mod for **Minecraft 26.3** built on **Fabric** (Java 25).
+
+It pairs tactile multi-stage brewing and tavern gameplay with real physiological consequences—including Blood Alcohol Content (BAC) thresholds, binge tolerance, hangovers, chronic liver strain that reduces maximum hearts, a water-free Alcohol Dimension (**The Fermentia**) filled with **Liquid Alcohol**, and **The Cask Warden** boss.
+
+---
+
+## Requirements
+
+| Component | Version |
+|---|---|
+| **Minecraft** | `26.3` |
+| **Mod Loader** | Fabric Loader `>=0.20.1` |
+| **Fabric API** | `0.169.0+26.3` |
+| **Java** | OpenJDK `25` |
+
+---
+
+## Feature Highlights
+
+- **14+ Drinks Across 4 Categories:** Tier 1 fermented brews (*Stout Ale*, *Spiced Mead*, *Red Wine*, *Hard Cider*), Tier 2 distilled spirits (*Bourbon Whiskey*, *Frostbite Vodka*, *Spiced Rum*, *Absinthe*), 4 mixed cocktails (*Molten Mule*, *Amber Sunrise*, *Velvet Fang*, *Gut-Rot*), Tier 3 planar spirits (*Nectar of the Vat*, *190-Proof Voidshine*), and the reusable boss trophy *The Eternal Tankard*.
+- **Heavy Escalating Intoxication & Permanent Heart Loss:**
+  - Drinking while already intoxicated compounds BAC (`1 + BAC / 65`) and Liver Strain (`1 + BAC / 55`).
+  - Acute BAC (`0–100%`) escalates from *Buzzed* (`1%+`) to *Tipsy* (`20%+` heavy camera roll/pitch/drift), *Drunk* (`40%+` Nausea, Slowness, dizzy look drift, chat slurring, and chaotic random actions: stumbles, involuntary hops, air swings, burps, phantom Creeper/Enderman/Warden sounds, `65%+` hotbar slips & butterfingers drops), *Alcohol Poisoning* (`80%+`, lethal past 1 HP at `85%+`), and *Blackout Rift* (`95%+`).
+  - Chronic **Liver Strain** causes **permanent** max-heart loss up to `-5` hearts (`6.0 HP` / 3-heart floor), persists across death, and cannot be cleared with Milk Buckets (configurable via `permanentHeartLoss`).
+  - Counterplay via *Herbal Detox Tea*, *Activated Charcoal Tonic*, vanilla *Water Bottles*, *Tavern Foods* (*Full Stomach*), multiplayer *Cheers* (*Good Company*), *Alchemist's Liver Charm*, and natural *Detox Springs* to clear acute BAC/Hangover/Poisoning and halt further permanent damage.
+- **Tactile Brewing & Tavern Life:**
+  - Grow **Barley**, **Hops**, and **Wine Grapes**; jump into a **Crushing Tub** to stomp crops into fast-fermenting mashes; age drinks in a **Fermentation Barrel** (*Fresh* → *Aged* → *Vintage* → *Cellar Reserve* with `2x` speed under a roof); distill in a glowing **Copper Still**; mix drinks in a **Cocktail Shaker**; store bottles on a **Bottle Rack**; and trade with **Brewmaster Villagers**.
+- **Combat & Utility:**
+  - Throw **Molotov Proof Bombs** (`Ethanol-Soaked` doubles incoming fire damage), breathe flames at `30%+` BAC with an **Ethanol Igniter**, measure stats with a **Copper Breathalyzer**, or read the 5-page **Brewer's Ledger** guidebook in-game.
+- **The Fermentia (Dark Twilight Alcohol Dimension):**
+  - **Zero Water & Moody Atmosphere:** Water evaporates (`water_evaporates: true`); all lakes and rivers generate as smoky-ruby **Liquid Alcohol** under fixed dark twilight skies (`ambient_light: 0.04`, indigo-plum sky/fog), swimmable, boatable, flammable, raising BAC and applying `Ethanol-Soaked`.
+  - **4 Custom Biomes & 4-Form Hallucination Boss:** *Amber Sea*, *Crimson Vineyard*, *Distillery Spires*, and *Hangover Badlands*, featuring custom trees, *Ether-Yeast Ore*, explosive *Alcohol Vapor*, *Detox Springs*, *Ferment Slimes*, *Spirit Wraiths*, and **The Cask Warden**—a menacing shapeshifting boss that glitches between **Cask Colossus (Golem)**, **Wither Delirium**, **Dragon Delirium**, and **Warden Delirium** (Darkness + Sonic Boom).
+- **Non-Distracting Breathalyzer HUD & Status Icons:**
+  - Detailed HUD status panel (Alcohol %, Permanent Liver Strain %, active conditions, Next-Sip preview) stays hidden until you hold a **Copper Breathalyzer** (or enable `alwaysShowHud`), leaving only a minimal `-N♥` badge near the hearts bar, peripheral vignettes, and `18x18` inventory status icons for all 9 custom effects.
+
+---
+
+## Installation (Players)
+
+1. Install **Fabric Loader** (`0.20.1+`) for **Minecraft 26.3** using Java 25.
+2. Download **Fabric API** (`0.169.0+26.3`).
+3. Drop `spirits_and_stills-0.1.0.jar` and Fabric API into your `.minecraft/mods/` folder.
+
+---
+
+## Development & Quickstart Commands
+
+```bash
+# Optional if Java 25 is not your default JDK:
+export JAVA_HOME=/path/to/jdk-25
+
+# Build the mod jar (outputs build/libs/spirits_and_stills-0.1.0.jar)
+./gradlew build
+
+# Launch Minecraft 26.3 dev client
+./gradlew runClient
+
+# Launch headless Minecraft 26.3 dev server
+./gradlew runServer --args="--nogui"
+```
+
+For full mechanics, exact numbers, recipes, villager trades, commands, configuration, and technical architecture, see **[DOCUMENTATION.md](./DOCUMENTATION.md)**.
+

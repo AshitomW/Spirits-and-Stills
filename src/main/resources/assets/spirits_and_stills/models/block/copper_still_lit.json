@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "spirits_and_stills:block/copper_still_top",
+    "bottom": "spirits_and_stills:block/copper_still_top",
+    "side": "spirits_and_stills:block/copper_still_side_lit"
+  }
+}

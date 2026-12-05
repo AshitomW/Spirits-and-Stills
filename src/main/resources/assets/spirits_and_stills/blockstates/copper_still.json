@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spirits_and_stills:block/copper_still"
+    },
+    "lit=true": {
+      "model": "spirits_and_stills:block/copper_still_lit"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "spirits_and_stills:block/hops_stage0"
+  }
+}

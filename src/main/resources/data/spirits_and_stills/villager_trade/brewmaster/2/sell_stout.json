@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "spirits_and_stills:stout_ale"
+  },
+  "max_uses": 10,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 4,
+    "id": "minecraft:emerald"
+  },
+  "xp": 6
+}

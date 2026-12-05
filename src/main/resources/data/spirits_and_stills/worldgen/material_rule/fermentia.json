@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:sequence",
+  "sequence": [
+    "minecraft:bedrock_floor",
+    {
+      "type": "minecraft:condition",
+      "if_true": "minecraft:on_floor",
+      "then_run": {
+        "type": "minecraft:sequence",
+        "sequence": [
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": "spirits_and_stills:amber_sea"
+            },
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "spirits_and_stills:amber_turf"
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": "spirits_and_stills:crimson_vineyard"
+            },
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "spirits_and_stills:vineyard_soil"
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": "spirits_and_stills:distillery_spires"
+            },
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "spirits_and_stills:copper_basalt"
+            }
+          },
+          {
+            "type": "minecraft:condition",
+            "if_true": {
+              "type": "minecraft:biome",
+              "biome_is": "spirits_and_stills:hangover_badlands"
+            },
+            "then_run": {
+              "type": "minecraft:block",
+              "result_state": "spirits_and_stills:chalk_salt"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
