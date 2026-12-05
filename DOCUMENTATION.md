@@ -1,7 +1,7 @@
 # Spirits and Stills — Complete Reference Manual
 
 **Mod ID:** `spirits_and_stills`  
-**Version:** `0.1.0`  
+**Version:** `0.2.0`  
 **Target:** Minecraft `26.3` · Fabric Loader `>=0.20.1` · Fabric API `0.169.0+26.3` · Java `25`
 
 ---
