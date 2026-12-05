@@ -1,6 +1,7 @@
 package com.spiritsandstills.entity;
 
 import com.spiritsandstills.alcohol.IntoxicationManager;
+import com.spiritsandstills.dimension.ModDimensions;
 import com.spiritsandstills.registry.ModBlocks;
 import com.spiritsandstills.registry.ModEffects;
 import com.spiritsandstills.registry.ModItems;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -335,6 +337,14 @@ public class CaskWardenEntity extends IronGolem {
 			IntoxicationManager.addAmbientBac(player, 15.0f);
 		}
 		return hit;
+	}
+
+	@Override
+	public void die(DamageSource cause) {
+		super.die(cause);
+		if (level() instanceof ServerLevel serverLevel && serverLevel.dimension().equals(ModDimensions.FERMENTIA)) {
+			ModDimensions.releaseFromBlackout(serverLevel, blockPosition());
+		}
 	}
 
 	@Override

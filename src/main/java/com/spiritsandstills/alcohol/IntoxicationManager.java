@@ -286,6 +286,7 @@ public final class IntoxicationManager {
 
 	public static void onElixirOfRenewalConsumed(ServerPlayer player) {
 		ModAttachments.set(player, PlayerAlcoholData.DEFAULT);
+		ModAttachments.setReturnLocation(player, ModAttachments.getReturnLocation(player).withTrappedByBlackout(false));
 		applyMaxHealthPenalty(player, PlayerAlcoholData.DEFAULT);
 
 		player.removeEffect(ModEffects.CIRRHOSIS);
@@ -375,9 +376,6 @@ public final class IntoxicationManager {
 
 			if (bac >= 40.0f) {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 45, bac >= 65.0f ? 1 : 0, true, false, true));
-				if (level.getGameTime() % 100L == 0L) {
-					player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 6, 0, true, false, false));
-				}
 				executeRandomDrunkAction(player, bac);
 			}
 
@@ -391,6 +389,10 @@ public final class IntoxicationManager {
 				if (level.getGameTime() % 140L == 0L) {
 					player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 45, 0, true, false, false));
 				}
+			}
+
+			if (bac >= 70.0f && level.getGameTime() % 280L == 0L) {
+				player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 20 * 4, 0, true, false, false));
 			}
 
 			if (bac >= 80.0f) {

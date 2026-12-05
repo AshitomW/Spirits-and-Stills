@@ -68,6 +68,7 @@ public final class ModCommands {
 								.executes(ctx -> {
 									ServerPlayer player = ctx.getSource().getPlayerOrException();
 									ModAttachments.set(player, PlayerAlcoholData.DEFAULT);
+									ModAttachments.setReturnLocation(player, ModAttachments.getReturnLocation(player).withTrappedByBlackout(false));
 									IntoxicationManager.applyMaxHealthPenalty(player, PlayerAlcoholData.DEFAULT);
 									player.removeEffect(ModEffects.TIPSY);
 									player.removeEffect(ModEffects.HANGOVER);

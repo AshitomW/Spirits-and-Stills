@@ -44,9 +44,9 @@ Drinking while already intoxicated escalates sharply: BAC gain multiplies by `1 
 |---|---|---|---|
 | `0.0%` – `0.9%` | **Sober** | Gray (`#AAAAAA`) | Clear-headed. Chronic Liver Strain stays locked when `permanentHeartLoss` is `true` (configurable). |
 | `1.0%` – `19.9%` | **Buzzed** | Green (`#7CE06E`) | Drink buffs active; minimal penalties. |
-| `20.0%` – `39.9%` | **Tipsy** | Gold (`#F2C94C`) | **Tipsy I**, heavy multi-frequency camera roll (`up to ±18°`), pitch tilt, and lurching drift (`20%+`); warm edge vignette (`25%+`); **dizzy look drift** (`player.turn` starts at `35%+`). |
-| `40.0%` – `64.9%` | **Drunk** | Orange (`#F2994A`) | **Tipsy II**, **Slowness I**, periodic **Nausea**, chat slurring (`55%+`), `+25%` fall damage (`55%+`), passive `+0.18%/s` strain (`55%+`), `+0.18`–`0.35` exhaustion/s, plus **random drunk actions** (30%–65% chance per second: violent stumble lunge, involuntary hop, air-punch swing `*hic*`, loud burp + bubbles, or phantom Creeper/Enderman/Warden hallucination sounds). |
-| `65.0%` – `79.9%` | **Heavily Drunk** | Orange (`#F2994A`) | **Tipsy III**, **Slowness II**, **Mining Fatigue I**, periodic **Darkness**, random **hotbar slot slips** (`±1` slot on client), and **15% butterfingers** item drops during random actions (skips key tools like Breathalyzer, Ledger, Totem, Liver Charm). |
+| `20.0%` – `39.9%` | **Tipsy** | Gold (`#F2C94C`) | **Tipsy I**, smooth playable sinusoidal camera sway (`25%+`, up to `~5°` roll / `~1.5°` pitch); warm edge vignette (`25%+`). |
+| `40.0%` – `64.9%` | **Drunk** | Orange (`#F2994A`) | **Tipsy II**, **Slowness I**, gentle dizzy look drift (`50%+`), chat slurring (`55%+`), `+25%` fall damage (`55%+`), passive `+0.18%/s` strain (`55%+`), `+0.18`–`0.35` exhaustion/s, plus **random drunk actions** (30%–65% chance per second: violent stumble lunge, involuntary hop, air-punch swing `*hic*`, loud burp + bubbles, or phantom Creeper/Enderman/Warden hallucination sounds). |
+| `65.0%` – `79.9%` | **Heavily Drunk** | Orange (`#F2994A`) | **Tipsy III**, **Slowness II**, **Mining Fatigue I**, occasional brief **Nausea** (`70%+`) & **Darkness**, random **hotbar slot slips** (`±1` slot on client), and **15% butterfingers** item drops during random actions (skips key tools like Breathalyzer, Ledger, Totem, Liver Charm). |
 | `80.0%` – `94.9%` | **Poisoning** | Crimson (`#EB5757`) | **Alcohol Poisoning I** (`1.0 HP` magic damage every 40 ticks) or **Alcohol Poisoning II** (`85%+`, lethal past `1.0 HP`), pulsing crimson vignette, heartbeat thump every 2s. |
 | `95.0%` – `100.0%` | **Blackout Risk** | Crimson (`#EB5757`) | Crossing `95%+` outside *The Fermentia* triggers a **Blackout Rift**, inflicting Darkness (5s) and warping you directly into *The Fermentia*. |
 
@@ -236,10 +236,11 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
   - **Hazards:** Stepping or swimming in Liquid Alcohol applies **Ethanol-Soaked** (6s) and adds `+1.0%` to `+1.5%` BAC every `10–20` ticks. Adjacent Fire, Soul Fire, or Lava ignites flames above the liquid surface!
   - **Bucket:** Scoopable with an empty bucket into a **Liquid Alcohol Bucket** (`liquid_alcohol_bucket`).
 
-### 8.2 Entering & Leaving *The Fermentia*
-1. **Intentional Portal:** Build a closed rectangular frame of **Charred Barrel Staves** (interior `2x3` up to `8x8`, corners optional) and ignite the inside with an **Ethanol Igniter**. Automatically constructs a safe landing pad and return portal on arrival.
-2. **Blackout Rift:** Reach `95%+` BAC or drink **190-Proof Voidshine** to warp directly into *The Fermentia* (your Overworld location is saved in `BLACKOUT_RETURN`).
-3. **Escaping:** Walk back through a `fermentia_portal`, use a **Sobriety Totem**, or use `/alcohol dimension` (op).
+### 8.2 Entering & Leaving *The Fermentia* (Voluntary vs. Blackout Trapped)
+1. **Intentional Portal (Free Exit):** Build a closed rectangular frame of **Charred Barrel Staves** (interior `2x3` up to `8x8`, corners optional) and ignite the inside with an **Ethanol Igniter**. Automatically constructs a safe landing pad and return portal on arrival—players who enter at will can walk back through any `fermentia_portal` or use a **Sobriety Totem** to leave freely anytime.
+2. **Blackout Rift (Trapped Until Boss Defeat):** Reach `95%+` BAC or drink **190-Proof Voidshine** to warp directly into *The Fermentia* (your Overworld location is saved in `BLACKOUT_RETURN` with `trapped_by_blackout = true`). While trapped by a Blackout Rift, **Fermentia Portals and Sobriety Totems refuse to let you escape**. To break the seal and escape:
+   - Defeat **The Cask Warden** inside *The Fermentia* (unlocks all trapped players and opens a return portal nearby), **or**
+   - Drink an **Elixir of Renewal** (also clears the Blackout trap), or die (respawn clears `trapped_by_blackout`, while permanent Liver Strain persists), or use `/alcohol dimension` / `/alcohol reset` (op).
 
 ### 8.3 Biomes, Resources & Environmental Hazards
 
@@ -290,7 +291,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
   - **Stays hidden by default** to avoid distracting clutter—only appears while **holding the Copper Breathalyzer** in either hand (or permanently if `alwaysShowHud: true`).
   - Shows **Alcohol % + Stage** with threshold ticks (`25 / 55 / 80 / 95%`), plain-English effect summary, **Liver Strain % + PERMANENT Max HP loss** with threshold ticks (`25 / 50 / 75 / 90%`), active conditions (*Hangover*, *Delayed Dmg*, *Detox*, *Tolerance*), and a **Next Sip** BAC preview when holding a drink in the other hand.
 - **Health Bar Badge:** Displays a minimal red `-N♥` badge immediately left of the vanilla health bar whenever max hearts are locked.
-- **Screen Vignette, Camera Sway & Client Chaos:** Peripheral amber/crimson/emerald (Absinthe) vignette strips at `25%+` BAC, heavy sinusoidal roll/pitch/drift in [GameRendererMixin.java](src/client/java/com/spiritsandstills/client/mixin/GameRendererMixin.java), and dizzy look drift (`35%+` BAC) + random hotbar slot slips (`65%+` BAC) in [DrunkChaosClientHandler.java](src/client/java/com/spiritsandstills/client/DrunkChaosClientHandler.java).
+- **Screen Vignette, Camera Sway & Client Chaos:** Peripheral amber/crimson/emerald (Absinthe) vignette strips at `25%+` BAC, smooth sinusoidal roll/pitch sway (`25%+`, up to `~5°` roll) in [GameRendererMixin.java](src/client/java/com/spiritsandstills/client/mixin/GameRendererMixin.java), and gentle dizzy look drift (`50%+` BAC) + random hotbar slot slips (`65%+` BAC) in [DrunkChaosClientHandler.java](src/client/java/com/spiritsandstills/client/DrunkChaosClientHandler.java).
 - **Audio & Chat:** Heartbeat thump every 2s at `80%+` BAC; playful chat slurring (`s` → `sh`, occasional `*hic*`) at `55%+` BAC.
 - **Accessibility:** Setting `"reducedMotion": true` disables camera sway, dizzy look drift, and keeps vignette opacity static.
 

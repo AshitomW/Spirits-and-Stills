@@ -16,6 +16,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -79,7 +81,8 @@ public final class ModDimensions {
 					player.level().dimension().identifier(),
 					player.getX(),
 					player.getY(),
-					player.getZ()
+					player.getZ(),
+					fromBlackout
 			));
 		}
 
@@ -97,11 +100,53 @@ public final class ModDimensions {
 		));
 		setPortalCooldown(player);
 		IntoxicationManager.applyMaxHealthPenalty(player, ModAttachments.get(player));
+		if (fromBlackout) {
+			player.sendSystemMessage(
+					Component.translatable("message.spirits_and_stills.blackout_trapped")
+							.withStyle(ChatFormatting.DARK_RED),
+					false
+			);
+		} else {
+			player.sendSystemMessage(
+					Component.translatable("message.spirits_and_stills.entered_fermentia")
+							.withStyle(ChatFormatting.GOLD),
+					true
+			);
+		}
+	}
+
+	public static boolean isTrappedByBlackout(ServerPlayer player) {
+		return player.level().dimension().equals(FERMENTIA)
+				&& ModAttachments.getReturnLocation(player).trappedByBlackout();
+	}
+
+	public static void notifyTrapped(ServerPlayer player) {
+		setPortalCooldown(player);
+		player.level().playSound(null, player.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1.0f, 0.85f);
 		player.sendSystemMessage(
-				Component.translatable("message.spirits_and_stills.entered_fermentia")
-						.withStyle(ChatFormatting.GOLD),
+				Component.translatable("message.spirits_and_stills.cannot_escape_blackout")
+						.withStyle(ChatFormatting.RED),
 				true
 		);
+	}
+
+	public static void releaseFromBlackout(ServerLevel fermentiaLevel, BlockPos bossPos) {
+		boolean releasedAny = false;
+		for (ServerPlayer player : fermentiaLevel.players()) {
+			ReturnLocation loc = ModAttachments.getReturnLocation(player);
+			if (loc.trappedByBlackout()) {
+				ModAttachments.setReturnLocation(player, loc.withTrappedByBlackout(false));
+				player.sendSystemMessage(
+						Component.translatable("message.spirits_and_stills.blackout_released")
+								.withStyle(ChatFormatting.GREEN),
+						false
+				);
+				releasedAny = true;
+			}
+		}
+		if (releasedAny) {
+			buildReturnPortalFrame(fermentiaLevel, bossPos.offset(2, 1, 0));
+		}
 	}
 
 	public static void teleportBackToOverworld(ServerPlayer player) {
@@ -109,13 +154,14 @@ public final class ModDimensions {
 		if (server == null) {
 			return;
 		}
-		ReturnLocation saved = ModAttachments.getReturnLocation(player);
+		ReturnLocation saved = ModAttachments.getReturnLocation(player).withTrappedByBlackout(false);
+		ModAttachments.setReturnLocation(player, saved);
 		ResourceKey<Level> returnKey = ResourceKey.create(Registries.DIMENSION, saved.dimension());
 		ServerLevel target = server.getLevel(returnKey);
 		if (target == null || target.dimension().equals(FERMENTIA)) {
 			target = server.overworld();
 			BlockPos spawn = target.getRespawnData().pos();
-			saved = new ReturnLocation(Level.OVERWORLD.identifier(), spawn.getX() + 0.5, spawn.getY() + 1.0, spawn.getZ() + 0.5);
+			saved = new ReturnLocation(Level.OVERWORLD.identifier(), spawn.getX() + 0.5, spawn.getY() + 1.0, spawn.getZ() + 0.5, false);
 		}
 
 		BlockPos candidate = BlockPos.containing(saved.x(), saved.y(), saved.z());

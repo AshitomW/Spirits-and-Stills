@@ -52,6 +52,10 @@ public class AlcoholPortalBlock extends Block {
 			return;
 		}
 		if (level.dimension().equals(ModDimensions.FERMENTIA)) {
+			if (ModDimensions.isTrappedByBlackout(player)) {
+				ModDimensions.notifyTrapped(player);
+				return;
+			}
 			ModDimensions.teleportBackToOverworld(player);
 		} else {
 			ModDimensions.teleportToFermentia(player, false);

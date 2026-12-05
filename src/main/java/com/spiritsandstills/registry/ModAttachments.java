@@ -53,13 +53,14 @@ public final class ModAttachments {
 			PlayerAlcoholData oldData = oldPlayer.getAttachedOrCreate(PLAYER_ALCOHOL);
 			if (alive) {
 				set(newPlayer, oldData);
+				setReturnLocation(newPlayer, getReturnLocation(oldPlayer));
 			} else {
 				float keptStrain = ModConfig.get().permanentHeartLoss
 						? oldData.liverStrain()
 						: (ModConfig.get().retainStrainOnDeath ? oldData.liverStrain() * 0.5f : 0.0f);
 				set(newPlayer, new PlayerAlcoholData(0.0f, keptStrain, 0.0f, 0, 0.0f, 0, 0L));
+				setReturnLocation(newPlayer, getReturnLocation(oldPlayer).withTrappedByBlackout(false));
 			}
-			setReturnLocation(newPlayer, getReturnLocation(oldPlayer));
 			IntoxicationManager.applyMaxHealthPenalty(newPlayer, get(newPlayer));
 		});
 

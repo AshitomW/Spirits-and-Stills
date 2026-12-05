@@ -27,6 +27,11 @@ public class SobrietyTotemItem extends Item {
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
+			if (level.dimension().equals(ModDimensions.FERMENTIA) && ModDimensions.isTrappedByBlackout(serverPlayer)) {
+				ModDimensions.notifyTrapped(serverPlayer);
+				player.getCooldowns().addCooldown(player.getItemInHand(hand), 40);
+				return InteractionResult.FAIL;
+			}
 			IntoxicationManager.reduceStrainAndBac(serverPlayer, 40.0f, 10.0f);
 			serverPlayer.removeEffect(ModEffects.HANGOVER);
 			serverPlayer.removeEffect(ModEffects.ALCOHOL_POISONING);

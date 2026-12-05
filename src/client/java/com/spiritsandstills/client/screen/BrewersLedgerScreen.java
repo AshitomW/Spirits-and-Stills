@@ -18,7 +18,7 @@ public class BrewersLedgerScreen extends Screen {
 			new Page("1. Intoxication & Liver Strain", List.of(
 					"Hold a Copper Breathalyzer to view the live HUD.",
 					"Drinks escalate heavily (each extra sip hits harder):",
-					"- 20%+: Heavy sway; 35%+: dizzy look drift.",
+					"- 25%+: Smooth tipsy sway; 50%+: dizzy drift.",
 					"- 40%+: Stumbles, hops, burps, phantom sounds.",
 					"- 65%+: Hotbar slips & butterfingers drops.",
 					"- 80%+: Alcohol Poisoning (lethal 85%+, Rift 95%+).",
@@ -68,10 +68,9 @@ public class BrewersLedgerScreen extends Screen {
 					"breathe a scorching cone of flames!"
 			)),
 			new Page("5. The Fermentia & Cask Warden", List.of(
-					"Build a frame of Charred Barrel Staves and light",
-					"with Ethanol Igniter (or blackout at 95% BAC).",
-					"Water evaporates in this dark twilight realm—",
-					"seas & rivers flow with smoky Liquid Alcohol!",
+					"Build Charred Barrel Staves & light with Ethanol",
+					"Igniter to enter & leave at will! Blacking out",
+					"at 95%+ BAC traps you until you slay the boss.",
 					"",
 					"Offer an Ether-Yeast Crystal at a Cask Altar",
 					"to face The Cask Warden hallucination boss:",
