@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [v0.4.0] - 2026-12-13
+
+### Added & Improved
+- feat(entity): give fermentia mobs custom models and ai (`3405ff9`)
+
+### Fixed
+- fix(alcohol): stop item duplication and soften drunk effects (`741ca3e`)
+- fix(dimension): embed fermentia portals in natural terrain (`eba1099`)
+
+### Maintenance
+- docs: document portal, alcohol, and mob rework (`b09116e`)
+
 ### Fixed
 - Portal arrivals now search for solid, standable ground and embed the return portal in the terrain instead of spawning a floating barrel-stave platform in the sky; a small natural island is only generated as a last resort.
 - Drunk "butterfingers" now removes and drops exactly one real item from the hotbar, offhand, or inventory, fixing phantom/duplicate item drops.
