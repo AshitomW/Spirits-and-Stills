@@ -51,6 +51,7 @@ public final class ModDimensions {
 
 	private static final Map<UUID, Long> PORTAL_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
 	private static final long COOLDOWN_TICKS = 80L;
+	private static final int SEA_LEVEL = 63;
 
 	private ModDimensions() {
 	}
@@ -145,7 +146,11 @@ public final class ModDimensions {
 			}
 		}
 		if (releasedAny) {
-			buildReturnPortalFrame(fermentiaLevel, bossPos.offset(2, 1, 0));
+			BlockPos ground = bossPos.below();
+			if (!fermentiaLevel.getBlockState(ground).isSolid()) {
+				ground = fermentiaLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bossPos).below();
+			}
+			buildReturnPortalFrame(fermentiaLevel, ground);
 		}
 	}
 
@@ -164,15 +169,25 @@ public final class ModDimensions {
 			saved = new ReturnLocation(Level.OVERWORLD.identifier(), spawn.getX() + 0.5, spawn.getY() + 1.0, spawn.getZ() + 0.5, false);
 		}
 
-		BlockPos candidate = BlockPos.containing(saved.x(), saved.y(), saved.z());
-		target.getChunk(candidate.getX() >> 4, candidate.getZ() >> 4);
-		while (!target.getBlockState(candidate).isAir() && candidate.getY() < target.getMaxY() - 2) {
-			candidate = candidate.above();
+		int centerX = (int) Math.floor(saved.x());
+		int centerZ = (int) Math.floor(saved.z());
+		target.getChunk(centerX >> 4, centerZ >> 4);
+
+		BlockPos existingPortal = findExistingPortal(target, centerX, centerZ, 16);
+		BlockPos landing;
+		if (existingPortal != null) {
+			landing = findLandingNear(target, existingPortal, 4);
+		} else {
+			BlockPos site = findPortalSite(target, centerX, centerZ);
+			if (site == null) {
+				site = buildFallbackIsland(target, centerX, centerZ);
+			}
+			landing = buildReturnPortalFrame(target, site);
 		}
 
 		player.teleport(new TeleportTransition(
 				target,
-				Vec3.atBottomCenterOf(candidate),
+				Vec3.atBottomCenterOf(landing),
 				Vec3.ZERO,
 				player.getYRot(),
 				player.getXRot(),
@@ -183,47 +198,167 @@ public final class ModDimensions {
 	}
 
 	private static BlockPos ensureSafeLanding(ServerLevel level, int x, int z, boolean buildReturnPortal) {
-		level.getChunk(x >> 4, z >> 4);
-		int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		BlockPos site = findPortalSite(level, x, z);
+		if (site == null) {
+			site = buildFallbackIsland(level, x, z);
+		}
+		return buildReturnPortal ? buildReturnPortalFrame(level, site) : ensureStandingSpot(level, site);
+	}
 
-		BlockPos ground = new BlockPos(x, Math.max(66, surfaceY - 1), z);
-		BlockState groundState = level.getBlockState(ground);
-
-		if (!groundState.isSolid() || ground.getY() < 64) {
-			int platY = 72;
-			for (int dx = -1; dx <= 1; dx++) {
-				for (int dz = -1; dz <= 1; dz++) {
-					BlockPos p = new BlockPos(x + dx, platY, z + dz);
-					level.setBlock(p, ModBlocks.CHARRED_BARREL_STAVES.defaultBlockState(), 3);
-					for (int dy = 1; dy <= 4; dy++) {
-						level.setBlock(p.above(dy), Blocks.AIR.defaultBlockState(), 3);
+	private static BlockPos findPortalSite(ServerLevel level, int centerX, int centerZ) {
+		for (int radius = 0; radius <= 24; radius++) {
+			for (int dx = -radius; dx <= radius; dx++) {
+				for (int dz = -radius; dz <= radius; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
+						continue;
+					}
+					BlockPos site = tryPortalSite(level, centerX + dx, centerZ + dz);
+					if (site != null) {
+						return site;
 					}
 				}
 			}
-			ground = new BlockPos(x, platY, z);
-		} else {
-			for (int dy = 1; dy <= 3; dy++) {
-				if (!level.getBlockState(ground.above(dy)).isAir()) {
-					level.setBlock(ground.above(dy), Blocks.AIR.defaultBlockState(), 3);
+		}
+		return null;
+	}
+
+	private static BlockPos tryPortalSite(ServerLevel level, int x, int z) {
+		level.getChunk(x >> 4, z >> 4);
+		int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		if (surfaceY <= SEA_LEVEL + 1) {
+			return null;
+		}
+		BlockPos ground = new BlockPos(x, surfaceY - 1, z);
+		if (!level.getBlockState(ground).isSolid() || !level.getFluidState(ground.above()).isEmpty()) {
+			return null;
+		}
+		for (int dx = -1; dx <= 2; dx++) {
+			if (!level.getBlockState(ground.offset(dx, 0, 0)).isSolid()) {
+				return null;
+			}
+		}
+		if (!level.getBlockState(ground.above()).isAir()) {
+			return null;
+		}
+		return ground;
+	}
+
+	private static BlockPos findExistingPortal(ServerLevel level, int centerX, int centerZ, int radius) {
+		for (int dx = -radius; dx <= radius; dx++) {
+			for (int dz = -radius; dz <= radius; dz++) {
+				int x = centerX + dx;
+				int z = centerZ + dz;
+				level.getChunk(x >> 4, z >> 4);
+				int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+				for (int y = surfaceY - 4; y <= surfaceY + 4; y++) {
+					BlockPos pos = new BlockPos(x, y, z);
+					if (level.getBlockState(pos).is(ModBlocks.FERMENTIA_PORTAL)) {
+						return pos;
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	private static BlockPos findLandingNear(ServerLevel level, BlockPos center, int radius) {
+		for (int r = 0; r <= radius; r++) {
+			for (int dx = -r; dx <= r; dx++) {
+				for (int dz = -r; dz <= r; dz++) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+						continue;
+					}
+					for (int dy = 1; dy >= -1; dy--) {
+						BlockPos pos = center.offset(dx, dy, dz);
+						if (isStandable(level, pos)) {
+							return pos;
+						}
+					}
+				}
+			}
+		}
+		return ensureStandingSpot(level, center);
+	}
+
+	private static boolean isStandable(ServerLevel level, BlockPos pos) {
+		return level.getBlockState(pos).isAir()
+				&& level.getBlockState(pos.above()).isAir()
+				&& level.getBlockState(pos.below()).isSolid();
+	}
+
+	private static BlockPos ensureStandingSpot(ServerLevel level, BlockPos ground) {
+		BlockPos spot = ground.above();
+		for (int dy = 1; dy <= 3; dy++) {
+			BlockPos p = ground.above(dy);
+			if (!level.getBlockState(p).isAir()) {
+				level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+			}
+		}
+		return spot;
+	}
+
+	private static BlockPos buildFallbackIsland(ServerLevel level, int x, int z) {
+		int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+		int topY = Math.max(SEA_LEVEL + 1, Math.max(64, surfaceY));
+		BlockState fill = surfaceBlockFor(level, new BlockPos(x, topY, z));
+		for (int dx = -3; dx <= 3; dx++) {
+			for (int dz = -3; dz <= 3; dz++) {
+				if (dx * dx + dz * dz > 10) {
+					continue;
+				}
+				for (int dy = 0; dy >= -3; dy--) {
+					level.setBlock(new BlockPos(x + dx, topY + dy, z + dz), fill, 3);
+				}
+				for (int dy = 1; dy <= 6; dy++) {
+					BlockPos p = new BlockPos(x + dx, topY + dy, z + dz);
+					if (!level.getBlockState(p).isAir()) {
+						level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+					}
+				}
+			}
+		}
+		return new BlockPos(x, topY, z);
+	}
+
+	private static BlockState surfaceBlockFor(ServerLevel level, BlockPos pos) {
+		var biomeKey = level.getBiome(pos).unwrapKey().orElse(null);
+		if (CRIMSON_VINEYARD.equals(biomeKey)) {
+			return ModBlocks.VINEYARD_SOIL.defaultBlockState();
+		}
+		if (DISTILLERY_SPIRES.equals(biomeKey)) {
+			return ModBlocks.COPPER_BASALT.defaultBlockState();
+		}
+		if (HANGOVER_BADLANDS.equals(biomeKey)) {
+			return ModBlocks.CHALK_SALT.defaultBlockState();
+		}
+		return ModBlocks.AMBER_TURF.defaultBlockState();
+	}
+
+	private static BlockPos buildReturnPortalFrame(ServerLevel level, BlockPos ground) {
+		BlockState frame = ModBlocks.CHARRED_BARREL_STAVES.defaultBlockState();
+		BlockState portal = ModBlocks.FERMENTIA_PORTAL.defaultBlockState().setValue(AlcoholPortalBlock.AXIS, Direction.Axis.X);
+		BlockState apron = surfaceBlockFor(level, ground);
+
+		for (int dx = -2; dx <= 3; dx++) {
+			for (int dz = -1; dz <= 3; dz++) {
+				BlockPos floor = ground.offset(dx, 0, dz);
+				if (!level.getBlockState(floor).isSolid()) {
+					level.setBlock(floor, apron, 3);
+				}
+				for (int dy = 1; dy <= 5; dy++) {
+					level.setBlock(floor.above(dy), Blocks.AIR.defaultBlockState(), 3);
 				}
 			}
 		}
 
-		if (buildReturnPortal) {
-			buildReturnPortalFrame(level, ground.offset(2, 1, 0));
-		}
-		return ground.above();
-	}
-
-	private static void buildReturnPortalFrame(ServerLevel level, BlockPos base) {
-		BlockState frame = ModBlocks.CHARRED_BARREL_STAVES.defaultBlockState();
-		BlockState portal = ModBlocks.FERMENTIA_PORTAL.defaultBlockState().setValue(AlcoholPortalBlock.AXIS, Direction.Axis.X);
-		for (int dy = -1; dy <= 3; dy++) {
+		for (int dy = 0; dy <= 4; dy++) {
 			for (int dx = -1; dx <= 2; dx++) {
-				BlockPos p = base.offset(dx, dy, 0);
-				boolean isEdge = dx == -1 || dx == 2 || dy == -1 || dy == 3;
+				BlockPos p = ground.offset(dx, dy, 0);
+				boolean isEdge = dx == -1 || dx == 2 || dy == 0 || dy == 4;
 				level.setBlock(p, isEdge ? frame : portal, 3);
 			}
 		}
+
+		return ensureStandingSpot(level, ground.offset(1, 0, 2));
 	}
 }
