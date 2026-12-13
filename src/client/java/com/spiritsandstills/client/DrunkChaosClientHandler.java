@@ -26,9 +26,9 @@ public final class DrunkChaosClientHandler {
 			}
 
 			float intensity = Math.min(1.0f, (bac - AlcoholThresholds.BAC_DRUNK) / (100.0f - AlcoholThresholds.BAC_DRUNK));
-			double t = player.tickCount * 0.06;
-			double dyaw = Math.sin(t) * (0.12 + 0.35 * intensity);
-			double dpitch = Math.cos(t * 0.7) * (0.05 + 0.18 * intensity);
+			double t = player.tickCount * 0.035;
+			double dyaw = Math.sin(t) * (0.03 + 0.07 * intensity);
+			double dpitch = Math.cos(t * 0.7) * (0.015 + 0.035 * intensity);
 			player.turn(dyaw, dpitch);
 
 			if (bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK && mc.mouseHandler.isMouseGrabbed()) {

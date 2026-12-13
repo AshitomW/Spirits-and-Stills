@@ -33,10 +33,10 @@ public abstract class GameRendererMixin {
 		}
 
 		float intensity = Math.min(1.0f, (bac - AlcoholThresholds.BAC_TIPSY) / (100.0f - AlcoholThresholds.BAC_TIPSY));
-		float time = (player.tickCount + cameraState.cameraEntityPartialTicks) * 0.055f;
+		float time = (player.tickCount + cameraState.cameraEntityPartialTicks) * 0.035f;
 
-		float rollDegrees = (float) Math.sin(time) * (0.5f + 1.6f * intensity);
-		float pitchDegrees = (float) Math.cos(time * 0.8f) * (0.2f + 0.5f * intensity);
+		float rollDegrees = (float) Math.sin(time) * (0.25f + 0.55f * intensity);
+		float pitchDegrees = (float) Math.cos(time * 0.8f) * (0.08f + 0.16f * intensity);
 
 		poseStack.rotateDegrees(Axis.ZP, rollDegrees);
 		poseStack.rotateDegrees(Axis.XP, pitchDegrees);
