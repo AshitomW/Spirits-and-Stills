@@ -24,10 +24,9 @@ REQUIRED_EFFECT_ICONS = [
 ]
 
 REQUIRED_BOSS_TEXTURES = [
+    "ferment_slime.png",
+    "spirit_wraith.png",
     "cask_warden.png",
-    "cask_warden_wither.png",
-    "cask_warden_dragon.png",
-    "cask_warden_warden.png",
 ]
 
 REQUIRED_JAR_CLASSES = [
@@ -37,6 +36,10 @@ REQUIRED_JAR_CLASSES = [
     "com/spiritsandstills/client/DrunkChaosClientHandler.class",
     "com/spiritsandstills/client/renderer/CaskWardenRenderState.class",
     "com/spiritsandstills/client/renderer/CaskWardenRenderer.class",
+    "com/spiritsandstills/client/renderer/CaskWardenModel.class",
+    "com/spiritsandstills/client/renderer/FermentSlimeModel.class",
+    "com/spiritsandstills/client/renderer/SpiritWraithModel.class",
+    "com/spiritsandstills/client/renderer/ModModelLayers.class",
 ]
 
 

@@ -14,8 +14,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Vex;
 
 public final class ModEntities {
 	public static final EntityType<FermentSlimeEntity> FERMENT_SLIME = register(
@@ -61,8 +59,8 @@ public final class ModEntities {
 	}
 
 	public static void register() {
-		FabricDefaultAttributeRegistry.register(FERMENT_SLIME, Monster.createMonsterAttributes());
-		FabricDefaultAttributeRegistry.register(SPIRIT_WRAITH, Vex.createAttributes());
+		FabricDefaultAttributeRegistry.register(FERMENT_SLIME, FermentSlimeEntity.createFermentSlimeAttributes());
+		FabricDefaultAttributeRegistry.register(SPIRIT_WRAITH, SpiritWraithEntity.createSpiritWraithAttributes());
 		FabricDefaultAttributeRegistry.register(CASK_WARDEN, CaskWardenEntity.createWardenAttributes());
 	}
 }

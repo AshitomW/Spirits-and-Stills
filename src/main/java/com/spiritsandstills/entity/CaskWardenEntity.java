@@ -27,8 +27,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +41,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class CaskWardenEntity extends IronGolem {
+public class CaskWardenEntity extends Monster {
 	public static final int FORM_GOLEM = 0;
 	public static final int FORM_WITHER = 1;
 	public static final int FORM_DRAGON = 2;
@@ -61,13 +66,13 @@ public class CaskWardenEntity extends IronGolem {
 	private int secondaryCooldown = 120;
 	private int wardenChargeTicks = 0;
 
-	public CaskWardenEntity(EntityType<? extends IronGolem> type, Level level) {
+	public CaskWardenEntity(EntityType<? extends Monster> type, Level level) {
 		super(type, level);
 		this.xpReward = 200;
 	}
 
 	public static AttributeSupplier.Builder createWardenAttributes() {
-		return IronGolem.createAttributes()
+		return Monster.createMonsterAttributes()
 				.add(Attributes.MAX_HEALTH, 280.0)
 				.add(Attributes.MOVEMENT_SPEED, 0.30)
 				.add(Attributes.KNOCKBACK_RESISTANCE, 0.9)
@@ -100,12 +105,17 @@ public class CaskWardenEntity extends IronGolem {
 	@Override
 	protected void registerGoals() {
 		super.registerGoals();
+		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 24.0f));
+		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
 	}
 
 	@Override
 	public boolean canAttack(LivingEntity target) {
-		return target instanceof Player || super.canAttack(target);
+		return target instanceof Player && super.canAttack(target);
 	}
 
 	@Override
