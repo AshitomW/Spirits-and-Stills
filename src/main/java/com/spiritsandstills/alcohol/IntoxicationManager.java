@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -473,40 +474,32 @@ public final class IntoxicationManager {
 	private static void executeRandomDrunkAction(ServerPlayer player, float bac) {
 		RandomSource rng = player.getRandom();
 		ServerLevel level = player.level();
-		float chance = Math.min(0.65f, 0.30f + ((bac - AlcoholThresholds.BAC_DRUNK) / (100.0f - AlcoholThresholds.BAC_DRUNK)) * 0.35f);
+		float intensity = Math.min(1.0f, (bac - AlcoholThresholds.BAC_DRUNK) / (100.0f - AlcoholThresholds.BAC_DRUNK));
+		float chance = 0.02f + intensity * 0.05f;
 		if (rng.nextFloat() >= chance) {
 			return;
 		}
 
-		if (bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK && rng.nextFloat() < 0.15f) {
-			ItemStack held = player.getMainHandItem();
-			Item item = held.getItem();
-			if (!held.isEmpty()
-					&& !(item instanceof BreathalyzerItem)
-					&& !(item instanceof BrewersLedgerItem)
-					&& !(item instanceof SobrietyTotemItem)
-					&& !(item instanceof LiverCharmItem)) {
-				ItemStack dropped = held.split(1);
-				ItemEntity dropEntity = new ItemEntity(level, player.getX(), player.getEyeY() - 0.3, player.getZ(), dropped);
-				dropEntity.setPickUpDelay(35);
-				dropEntity.setDeltaMovement(player.getLookAngle().scale(0.32).add(0.0, 0.15, 0.0));
-				level.addFreshEntity(dropEntity);
-				player.sendSystemMessage(Component.literal("*hic* You fumbled your item!").withStyle(ChatFormatting.YELLOW), true);
-				return;
-			}
+		float fumbleChance = bac >= AlcoholThresholds.BAC_POISONING ? 0.03f : 0.015f;
+		if (bac >= AlcoholThresholds.BAC_HEAVILY_DRUNK
+				&& !player.isUsingItem()
+				&& rng.nextFloat() < fumbleChance
+				&& fumbleOneItem(player, level, rng)) {
+			player.sendSystemMessage(Component.literal("*hic* You fumbled an item!").withStyle(ChatFormatting.YELLOW), true);
+			return;
 		}
 
 		int roll = rng.nextInt(5);
 		switch (roll) {
 			case 0 -> {
 				double angle = rng.nextDouble() * Math.PI * 2.0;
-				double strength = 0.28 + (bac / 100.0) * 0.20;
-				player.push(Math.cos(angle) * strength, 0.04, Math.sin(angle) * strength);
+				double strength = 0.08 + intensity * 0.07;
+				player.push(Math.cos(angle) * strength, 0.02, Math.sin(angle) * strength);
 				player.syncVelocity = true;
 			}
 			case 1 -> {
 				if (player.onGround()) {
-					player.push((rng.nextDouble() - 0.5) * 0.24, 0.36, (rng.nextDouble() - 0.5) * 0.24);
+					player.push((rng.nextDouble() - 0.5) * 0.12, 0.18, (rng.nextDouble() - 0.5) * 0.12);
 					player.syncVelocity = true;
 				}
 			}
@@ -529,6 +522,56 @@ public final class IntoxicationManager {
 			default -> {
 			}
 		}
+	}
+
+	private static boolean fumbleOneItem(ServerPlayer player, ServerLevel level, RandomSource rng) {
+		Inventory inventory = player.getInventory();
+		int selected = inventory.getSelectedSlot();
+		int chosen = -1;
+
+		if (isFumbleable(inventory.getItem(selected))) {
+			chosen = selected;
+		}
+		if (chosen < 0 && isFumbleable(inventory.getItem(Inventory.SLOT_OFFHAND))) {
+			chosen = Inventory.SLOT_OFFHAND;
+		}
+		if (chosen < 0) {
+			int start = rng.nextInt(Inventory.INVENTORY_SIZE);
+			for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+				int slot = (start + i) % Inventory.INVENTORY_SIZE;
+				if (slot == selected) {
+					continue;
+				}
+				if (isFumbleable(inventory.getItem(slot))) {
+					chosen = slot;
+					break;
+				}
+			}
+		}
+		if (chosen < 0) {
+			return false;
+		}
+
+		ItemStack dropped = inventory.removeItem(chosen, 1);
+		if (dropped.isEmpty()) {
+			return false;
+		}
+		ItemEntity dropEntity = new ItemEntity(level, player.getX(), player.getEyeY() - 0.3, player.getZ(), dropped);
+		dropEntity.setPickUpDelay(40);
+		dropEntity.setDeltaMovement(player.getLookAngle().scale(0.18).add(0.0, 0.12, 0.0));
+		level.addFreshEntity(dropEntity);
+		return true;
+	}
+
+	private static boolean isFumbleable(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		Item item = stack.getItem();
+		return !(item instanceof BreathalyzerItem)
+				&& !(item instanceof BrewersLedgerItem)
+				&& !(item instanceof SobrietyTotemItem)
+				&& !(item instanceof LiverCharmItem);
 	}
 
 	public static float modifyIncomingDamage(ServerPlayer player, DamageSource source, float amount) {
