@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Portal arrivals now search for solid, standable ground and embed the return portal in the terrain instead of spawning a floating barrel-stave platform in the sky; a small natural island is only generated as a last resort.
+- Drunk "butterfingers" now removes and drops exactly one real item from the hotbar, offhand, or inventory, fixing phantom/duplicate item drops.
+- The Cask Warden no longer inherits Iron Golem targeting and will not attack hostile mobs.
+
+### Changed
+- Drunk actions are now rare flavor moments (`~2%`/s at 50% BAC up to `~7%`/s at 100%) with much gentler stumble/hop forces; butterfingers is `1.5%`/s (`3%` while Poisoning) and skips actively used items.
+- Camera sway and dizzy look drift are roughly halved for a less nauseating experience.
+- Ferment Slimes, Spirit Wraiths, and the Cask Warden now use fully custom models, textures, renderers, and distinct AI instead of vanilla re-skins.
+
 ## [v0.3.0] - 2026-12-05
 
 ### Added & Improved

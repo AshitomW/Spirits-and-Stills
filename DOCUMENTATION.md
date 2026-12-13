@@ -44,9 +44,9 @@ Drinking while already intoxicated escalates sharply: BAC gain multiplies by `1 
 |---|---|---|---|
 | `0.0%` – `0.9%` | **Sober** | Gray (`#AAAAAA`) | Clear-headed. Chronic Liver Strain stays locked when `permanentHeartLoss` is `true` (configurable). |
 | `1.0%` – `24.9%` | **Buzzed** | Green (`#7CE06E`) | Drink buffs active; minimal penalties. |
-| `25.0%` – `49.9%` | **Tipsy** | Gold (`#F2C94C`) | **Tipsy I**, smooth playable sinusoidal camera sway (up to `~5°` roll / `~1.5°` pitch); warm edge vignette. |
-| `50.0%` – `64.9%` | **Drunk** | Orange (`#F2994A`) | **Tipsy II**, **Slowness I**, gentle dizzy look drift, chat slurring, `+25%` fall damage, passive `+0.18%/s` strain, `+0.18` exhaustion/s, Hangover trigger (`>= 50%` peak), plus **random drunk actions** (30%–65% chance/s: violent stumble lunge, involuntary hop, air-punch swing `*hic*`, loud burp + bubbles, or phantom Creeper/Enderman/Warden sounds). |
-| `65.0%` – `79.9%` | **Heavily Drunk** | Orange (`#F2994A`) | **Tipsy III**, **Slowness II**, **Mining Fatigue I**, occasional brief **Nausea** (`70%+`), random **Darkness**, random **hotbar slot slips** (`±1` slot on client), `+0.35` exhaustion/s, and **15% butterfingers** item drops (skips key tools like Breathalyzer, Ledger, Totem, Liver Charm). |
+| `25.0%` – `49.9%` | **Tipsy** | Gold (`#F2C94C`) | **Tipsy I**, subtle playable sinusoidal camera sway (`0.5°–2.1°` roll / `0.2°–0.7°` pitch); warm edge vignette. |
+| `50.0%` – `64.9%` | **Drunk** | Orange (`#F2994A`) | **Tipsy II**, **Slowness I**, gentle dizzy look drift, chat slurring, `+25%` fall damage, passive `+0.18%/s` strain, `+0.18` exhaustion/s, Hangover trigger (`>= 50%` peak), plus occasional **random drunk actions** (`~2%`/s at `50%`, rising to `~7%`/s at `100%`: gentle stumble, small involuntary hop, air-punch swing `*hic*`, loud burp + bubbles, or phantom Creeper/Enderman/Warden sounds). |
+| `65.0%` – `79.9%` | **Heavily Drunk** | Orange (`#F2994A`) | **Tipsy III**, **Slowness II**, **Mining Fatigue I**, occasional brief **Nausea** (`70%+`), random **Darkness**, random **hotbar slot slips** (`±1` slot on client), `+0.35` exhaustion/s, and rare **butterfingers** (`1.5%`/s, `3%` while Poisoning) that randomly drops **one real item from your hotbar, offhand, or inventory** (never key tools like Breathalyzer, Ledger, Totem, Liver Charm, and never while actively using an item). |
 | `80.0%` – `94.9%` | **Poisoning** | Crimson (`#EB5757`) | **Alcohol Poisoning I** (`1.0 HP` magic damage every 40 ticks, stops at `1.0 HP`) or **Alcohol Poisoning II** (`90%+`, lethal past `1.0 HP`), pulsing crimson vignette, heartbeat thump every 2s. |
 | `95.0%` – `100.0%` | **Blackout Risk** | Crimson (`#EB5757`) | Crossing `95%+` outside *The Fermentia* triggers a **Blackout Rift**, inflicting Darkness (5s) and sealing you inside *The Fermentia* until defeating **The Cask Warden**. |
 
@@ -249,7 +249,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
   - **Bucket:** Scoopable with an empty bucket into a **Liquid Alcohol Bucket** (`liquid_alcohol_bucket`).
 
 ### 8.2 Entering & Leaving *The Fermentia* (Voluntary vs. Blackout Trapped)
-1. **Intentional Portal (Free Exit):** Build a closed rectangular frame of **Charred Barrel Staves** (interior `2x3` up to `8x8`, corners optional) and ignite the inside with an **Ethanol Igniter**. Automatically constructs a safe landing pad and return portal on arrival—players who enter at will can walk back through any `fermentia_portal` or use a **Sobriety Totem** to leave freely anytime.
+1. **Intentional Portal (Free Exit):** Build a closed rectangular frame of **Charred Barrel Staves** (interior `2x3` up to `8x8`, corners optional) and ignite the inside with an **Ethanol Igniter**. Arrival searches outward for solid, standable ground and embeds a matching return portal flush in the terrain (only generating a small natural island if no land is nearby)—players who enter at will can walk back through any `fermentia_portal` or use a **Sobriety Totem** to leave freely anytime.
 2. **Blackout Rift (Trapped Until Boss Defeat):** Reach `95%+` BAC or drink **190-Proof Voidshine** to warp directly into *The Fermentia* (your Overworld location is saved in `BLACKOUT_RETURN` with `trapped_by_blackout = true`). While trapped by a Blackout Rift, **Fermentia Portals and Sobriety Totems refuse to let you escape**. To break the seal and escape:
    - Defeat **The Cask Warden** inside *The Fermentia* (unlocks all trapped players and opens a return portal nearby), **or**
    - Drink an **Elixir of Renewal** (also clears the Blackout trap), or die (respawn clears `trapped_by_blackout`, while permanent Liver Strain persists), or use `/alcohol dimension` / `/alcohol reset` (op).
@@ -270,13 +270,13 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
 ## 9. Entities, Boss Fight & Brewmaster Villager
 
 ### 9.1 Dimension Mobs
-- **Ferment Slime** (`ferment_slime`): Spawns in *The Fermentia*; melee hits inflict **Tipsy** (8s) and `+8%` BAC. Drops `1–2` **Planar Yeast** (`planar_yeast`).
-- **Spirit Wraith** (`spirit_wraith`): Fire-immune flying spirit; melee hits inflict **Nausea** (5s) and `+10%` BAC. Drops `1–2` **Distilled Essence** (`distilled_essence`).
+- **Ferment Slime** (`ferment_slime`): Fully custom modeled hopping yeast blob with bubbling, squash-and-stretch animation and simple ground melee AI. Spawns in *The Fermentia*; melee hits inflict **Tipsy** (8s) and `+8%` BAC. Drops `1–2` **Planar Yeast** (`planar_yeast`).
+- **Spirit Wraith** (`spirit_wraith`): Fully custom modeled free-flying spirit with a tattered robe, glowing core, and trailing tendrils; uses flying navigation and melee pursuit rather than vanilla Vex charge AI. Fire-immune; melee hits inflict **Nausea** (5s) and `+10%` BAC. Drops `1–2` **Distilled Essence** (`distilled_essence`).
 
 ### 9.2 Boss — The Cask Warden (`cask_warden`)
 - **Summoning:** Right-click a **Cask Altar** (`cask_altar`) in *The Fermentia* with an **Ether-Yeast Crystal** or **190-Proof Voidshine** (or run `/alcohol boss`).
 - **Stats:** `280.0 HP`, `14.0` attack damage, `0.9` knockback resistance, `200 XP`, color-shifting Boss Bar.
-- **4-Form Alcohol Hallucination Shapeshifting:** Every `8–12s` (faster below `45% HP`), the boss glitches with portal particles and flickers rapidly between 4 terrifying hallucination forms with distinct models, textures, and attack suites:
+- **4-Form Alcohol Hallucination Shapeshifting:** Every `8–12s` (faster below `45% HP`), the boss glitches with portal particles and flickers rapidly between 4 terrifying hallucination forms—each a distinct part-group of the boss's custom model (colossus frame, floating wither heads, dragon wings/tail, or warden hood/tendrils) with its own attack suite:
   - **Form 0 — Cask Colossus (Golem, Yellow Bar):** Heavy melee slam (`+15%` BAC & **Tipsy III**) + vents **Alcohol Vapor** blocks nearby (ignite with Flint & Steel, Fire, or Ethanol Igniter to blast the boss!).
   - **Form 1 — Wither Delirium (Wither, Purple Bar):** Levitates above targets firing **Wither Skulls** (`Wither` & `Darkness` aura pulses).
   - **Form 2 — Dragon Delirium (Ender Dragon, Red Bar):** Aggressive aerial swoops hurling **Molotov Proof Bombs** and lingering Dragon-Breath clouds (`Tipsy III` + `Alcohol Poisoning`).
@@ -303,7 +303,7 @@ All 9 custom `MobEffect`s include custom `18x18` inventory status icons (`assets
   - **Stays hidden by default** to avoid distracting clutter—only appears while **holding the Copper Breathalyzer** in either hand (or permanently if `alwaysShowHud: true`).
   - Shows **Alcohol % + Stage** with threshold ticks (`25 / 50 / 80 / 95%`), plain-English effect summary, **Liver Strain % + PERMANENT Max HP loss** with threshold ticks (`25 / 50 / 75 / 90%`), active conditions (*Hangover*, *Delayed Dmg*, *Detox*, *Tolerance*), and a **Next Sip** BAC preview when holding a drink in the other hand.
 - **Health Bar Badge:** Displays a minimal red `-N♥` badge immediately left of the vanilla health bar whenever max hearts are locked.
-- **Screen Vignette, Camera Sway & Client Chaos:** Peripheral amber/crimson/emerald (Absinthe) vignette strips at `25%+` BAC, smooth sinusoidal roll/pitch sway (`25%+`, up to `~5°` roll) in [GameRendererMixin.java](src/client/java/com/spiritsandstills/client/mixin/GameRendererMixin.java), and gentle dizzy look drift (`50%+` BAC) + random hotbar slot slips (`65%+` BAC) in [DrunkChaosClientHandler.java](src/client/java/com/spiritsandstills/client/DrunkChaosClientHandler.java).
+- **Screen Vignette, Camera Sway & Client Chaos:** Peripheral amber/crimson/emerald (Absinthe) vignette strips at `25%+` BAC, subtle sinusoidal roll/pitch sway (`25%+`, `0.5°–2.1°` roll) in [GameRendererMixin.java](src/client/java/com/spiritsandstills/client/mixin/GameRendererMixin.java), and gentle dizzy look drift (`50%+` BAC) + random hotbar slot slips (`65%+` BAC) in [DrunkChaosClientHandler.java](src/client/java/com/spiritsandstills/client/DrunkChaosClientHandler.java).
 - **Audio & Chat:** Heartbeat thump every 2s at `80%+` BAC; playful chat slurring (`s` → `sh` at `50%+`, occasional `*hic*` at `70%+` BAC).
 - **Accessibility:** Setting `"reducedMotion": true` disables camera sway, dizzy look drift, and keeps vignette opacity static.
 
@@ -396,7 +396,7 @@ Built natively against Minecraft `26.3`'s unobfuscated Mojang-named artifacts (n
   - `block/` — `FermentationBarrelBlock/Entity`, `CopperStillBlock/Entity`, `CrushingTubBlock/Entity`, `CocktailShakerBlock/Entity`, `BottleRackBlock/Entity`, `AlcoholCropBlock`, `AlcoholPortalBlock`, `AlcoholVaporBlock`, `DetoxSpringBlock`, `CaskAltarBlock`, `LiquidAlcoholBlock`.
   - `fluid/` — `LiquidAlcoholFluid` (`Source` & `Flowing`).
   - `entity/` — `FermentSlimeEntity`, `SpiritWraithEntity`, `CaskWardenEntity`, `MolotovProjectileEntity`.
-  - `dimension/` — `ModDimensions` (`TeleportTransition` + safe landing pad & return portal construction).
+  - `dimension/` — `ModDimensions` (`TeleportTransition` + natural-terrain ground search, embedded return portal, and last-resort island construction).
   - `effect/` — `AlcoholStatusEffect`.
   - `item/` — `AlcoholDrinkItem`, `RecoveryDrinkItem`, `BreathalyzerItem`, `BrewersLedgerItem`, `EthanolIgniterItem`, `SobrietyTotemItem`, `MolotovItem`, `TavernFoodItem`, `LiverCharmItem`, `EternalTankardItem`.
   - `mixin/` — `LivingEntityMixin` (Bourbon staggered damage, Drunk fall fragility, `Ethanol-Soaked` 2x fire damage, Water Bottle hangover relief).
