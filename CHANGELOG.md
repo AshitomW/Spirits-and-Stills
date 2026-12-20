@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [v0.4.2] - 2026-12-20
+
+### Maintenance
+- AI SLOP disclaimer (`f60ad29`)
+
 ## [v0.4.1] - 2026-12-13
 
 ### Fixed
