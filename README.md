@@ -1,9 +1,10 @@
 # Spirits and Stills
 
-**Spirits and Stills** (`spirits_and_stills`) is a comprehensive brewing, intoxication, tavern roleplay, and dimension mod for **Minecraft 26.3** built on **Fabric** (Java 25).
+Spirits and Stills (spirits_and_stills) is a comprehensive brewing, intoxication, tavern roleplay, and dimension mod for Minecraft 26.3, built on Fabric (Java 25).
 
-It pairs tactile multi-stage brewing and tavern gameplay with real physiological consequences—including Blood Alcohol Content (BAC) thresholds, binge tolerance, hangovers, chronic liver strain that reduces maximum hearts, a water-free Alcohol Dimension (**The Fermentia**) filled with **Liquid Alcohol**, and **The Cask Warden** boss.
+It features multi-stage brewing, tavern gameplay, BAC mechanics, binge tolerance, hangovers, chronic liver strain that reduces maximum hearts, a water-free Alcohol Dimension called The Fermentia, rivers of Liquid Alcohol, and The Cask Warden boss.
 
+This entire concept is AI-generated slop.
 ---
 
 ## Requirements
